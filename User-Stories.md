@@ -137,6 +137,7 @@ As a user I would eventually like to have these features to enrich my experience
 - [ ] **(Display)** individual web pages (when link is clicked, as opposed to redirecting through Google)
 - [ ] **(Display)** Set default themes, perhaps one of them could be a Halloween theme with an image of some kind
 - [ ] **(Style)** implement modal when hovering loaded pages
+- [ ] **(Style)** logo on search page should have a spider hanging from it, perhaps it can be replaced in the theme settings
 - [ ] **(Style)** organize history by days and individual entries by hours
 - [ ] **(Functionality)** links can be added to default folder, bookmarks need to be in the drop down menu, under history and above theme
 - [ ] **(Functionality)** bookmarks can be placed in folders
