@@ -1,19 +1,16 @@
 As a logged out user, I want to be able to access the search bar so I can make search queries.
 
+History CRUD (sort by time stamp)
++ Create —> When query is submitted or link is hit
++ Read —> Displayed for user for infinite scroll along with timestamp 
++ Update —> when you press that entry, it places that particular entry at the top of the history stack by editing that entry’s timestamp, queries re-search based on value of query and the site links take you to the site, both go to the top of the stack when pressed
++ Delete —> One or all entries
 
-CRUD
-———
-History (sort by time stamp)
-Create —> When query is submitted or link is hit
-Read —> Displayed for user for infinite scroll along with timestamp 
-Update —> when you press that entry, it places that particular entry at the top of the history stack by editing that entry’s timestamp, queries re-search based on value of query and the site links take you to the site, both go to the top of the stack when pressed
-Delete —> One or all entries
-
-Theme (implement color wheel)
-Create —> set a dynamic theme, inline styling for React—the entry is manufactured on the frontend and the entry values are stored for each element which is sent back to the frontend
-Read —> persists for user 
-Update —> change theme
-Delete —> set back one theme or all themes to default, class null, allow null in db
+Theme CRUD (implement color wheel)
++ Create —> set a dynamic theme, inline styling for React—the entry is manufactured on the frontend and the entry values are stored for each element in the backend which is sent back to the frontend
++ Read —> the persists for user 
++ Update —> change theme
++ Delete —> set back one theme or all themes to default, class null, allow null in db
 
 Make a component that is the README, the About page renders the README component
 
@@ -24,9 +21,12 @@ Core Style
 —> if not signed in then the drop down just says sign in
 —> Spider favicon
 
-Security
+Auth
 —————
-* Search bar can be accessed but history is not recorded when you’re not signed in
++ Search bar can be accessed but history is not recorded when you’re not signed in
++ Validations on the search like no empty searches
++ If the user doesn't change any theme, assure that the form is not able to be submitted just so PATCH requests aren't spammed
++ Protect the user from themselves by assuring the pathway to changing the theme is always visible, regardless of what theme they pick.
 
 Search Functionality
 ———————————
