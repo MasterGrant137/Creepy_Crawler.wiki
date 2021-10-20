@@ -1,1 +1,1 @@
-![entity relationship diagram](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/images/creepy_crawler_erd.png)
+![entity relationship diagram](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/images/creepy_crawler_erd.jpg)
