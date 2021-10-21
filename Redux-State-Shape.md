@@ -4,8 +4,8 @@
 ```
 session: {
     user: {
-        email: string,
         id: integer,
+        email: string,
         username: string
         created_at: timestamp,
         updated_at: timestamp,
