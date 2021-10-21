@@ -42,7 +42,6 @@ history: {
           user_id: integer,
           search: string,
           visit: string,
-          created_at: timestamp,
           updated_at: timestamp,
        }
        ...
@@ -51,7 +50,6 @@ history: {
           user_id: integer,
           search: string,
           visit: string,
-          created_at: timestamp,
           updated_at: timestamp,
       }
 }
