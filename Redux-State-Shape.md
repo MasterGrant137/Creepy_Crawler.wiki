@@ -37,7 +37,7 @@ themes: {
 }
 
 history: {
-    id: string,
+    id: integer,
     user_id: integer,
     search: string,
     visit: string,
