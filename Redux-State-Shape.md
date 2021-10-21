@@ -8,11 +8,11 @@ session: {
         id: integer,
         username: string
         created_at: timestamp,
-        updated_at: timestamp
+        updated_at: timestamp,
     }
 }
 
-themes: {
+theme: {
     "1": {
         id: integer,
         user_id: integer,
@@ -37,12 +37,23 @@ themes: {
 }
 
 history: {
-    id: integer,
-    user_id: integer,
-    search: string,
-    visit: string,
-    created_at: timestamp,
-    updated_at: timestamp
+      "1": {
+          id: integer,
+          user_id: integer,
+          search: string,
+          visit: string,
+          created_at: timestamp,
+          updated_at: timestamp,
+       }
+       ...
+      "∞": {
+          id: integer,
+          user_id: integer,
+          search: string,
+          visit: string,
+          created_at: timestamp,
+          updated_at: timestamp,
+      }
 }
 ```
 
