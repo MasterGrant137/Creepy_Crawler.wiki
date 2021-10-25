@@ -36,7 +36,7 @@ theme: {
     }
 }
 
-history: {
+history: [
       "1": {
           id: integer,
           user_id: integer,
@@ -52,7 +52,7 @@ history: {
           visit: string,
           updated_at: timestamp,
       }
-}
+]
 ```
 
 ### React Data Flow
