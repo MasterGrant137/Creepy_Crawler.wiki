@@ -56,4 +56,4 @@ history: [
 ```
 
 ### React Data Flow
-![React Data Flow](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/images/react_data_flow.jpg)
+![React Data Flow](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/react_data_flow.jpg)
