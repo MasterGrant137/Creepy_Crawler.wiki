@@ -1,3 +1,23 @@
+# Front to Back Validation
++ Giving care to the very tip of your frontend, particularly HTML attributes can go a long way. It’s better to prevent the user from taking an action against their best interest then give them an error at every wrong turn. This prevents the client from having to discern the source of an error. HTML attributes will either conveniently display the problematic input or prevent the wrong input from even occurring (like in the case of max-length and accepted attributes). 
++ It’s safe to say that HTML attributes can account for all non-malicious users which leaves only those who seek to subvert your security either for white/gray hat activity or for black hat purposes. In those cases, triggering an DOM alert is appropriate which means that you may even be saved from having to allocate space to errors on some pages since the typical client will be steered away from the error altogether by your frontend pre-validation and the atypical client will be alerted (from the store, fed by a backend form), both of which don't require a DOM element to store your errors for display. 
++ Of course there will be exceptions; there are errors for which the user will have to discern the radix, as is the case with logins and signups. However, there's space even there for pre-validations, especially for the forms with less complex requirements. Whether it's graying out the unaccepted files with the HTML accepted attribute or halting an excessive input with the max-length attribute, stopping invalid inputs before they even reach your second layer of validation (which is still critical) can ease the experience of your user and be a boon to your backend servers since they will have most of the invalid inputs fielded before reaching their validators.
+
+Here is an outline of my methodology:
++ Frontend
+    + HTML attribute to prevent invalid input where appropriate
+    + DOM element to contain backend errors (for complex validation)
+    + CSS input/button/cursor to show prohibited activity
+    + If statements on the frontend preventing the wrong data from being dispatched
++ Middle
+    + React store alert with backend errors for malicious actors
+    + Console.error (where overt alerts are excessive)
++ Backend
+    + Flask decorator to ensure user is logged in
+    + Flask form to protect database (where specific input format is needed)
+    + If statements in python definitions to ensure the right conditions are met
+    + Database constraints to assure all data is stored usefully
+---
 # Sharing Redux State Between Sibling Components
 + Originally, I was thinking about resetting state in my create theme component every time the user switched a theme. I came to realize that this isn't a desirable behavior since a user may want to switch themes while continuing to create a theme. The create theme and edit theme components are naturally decoupled since I have them in separate components so it was no issue allowing my create theme component state to be different than that which is stored in the Redux store and present throughout the rest of the document. 
    + However, due to the amount of obstacles I encountered while pursuing that undesirable behavior, I was deeply curious how I would have made the two communicate if I actually wanted them to (i.e. selecting a theme on edit form resets input values on create form). 
