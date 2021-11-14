@@ -5,15 +5,15 @@
 # React Data Flow
 + **Backend** `database`
     + Flask route returns response from database
-⬆︎⬇︎ 
++ ↑↓ 
     + *WTForms intercepts and validates request for backend routes*
-⬆︎
++ ↑
     + Redux store thunk requests from database
 + **Middle Tier** `middleware`
     + Redux store thunk → action creator → reducer → Redux store
-⬇︎ 
++ ↓ 
     + *React hook useSelector() pulls data from Redux store for view code*
-⬇︎⬆︎
++ ↓↑
     + input → event handler → Redux store thunk
 + **Frontend** `view`
 ---
@@ -89,3 +89,6 @@ background-color: #e85a4f;
 font-family: Georgia, serif;
 font-size: 16px;
 ```
+---
+# Wireframe
+![wireframe](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/wireframes/wireframe_1.jpg)
