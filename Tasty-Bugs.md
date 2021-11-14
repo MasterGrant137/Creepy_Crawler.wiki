@@ -80,7 +80,7 @@ Here are relevant snippets from my database tables:
 + visit needs to allow null
     + or can't post
 ---
-# Trouble With Automatic Deployment to Heroku
+# Heroku Auto Deploy Bug
 
 ## Solution
 
