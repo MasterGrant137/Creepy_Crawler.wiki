@@ -32,6 +32,7 @@ I need to have my indices match the ids for the sake of O(1) lookup time for my 
 As you'll see in the following picture, the re-indexing kills any instant lookup time chances:
 
 ![frontend_console_3](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_order_bug_images/frontend_console_3.png)
+
 I want instant lookup time as well as the order coming from my backend. Preferably, I would like to maintain this order rather than recreate it on the other side, through some frontend sort; however, I'm open to anything that allows me to attain this functionality without dramatically hurting the performance of my other operations. 
 ---
 # History Entry Bug
