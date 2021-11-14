@@ -7,7 +7,6 @@ could not understand. KeyError: 'setting_id'
 ```
 ## S1
 + I discovered that I was using `request.files` for non-file keys of the form data. I changed my program to accept the non-file data with `request.form` and the file data with `request.files` and everything started coming together.
-
 ## E2
 ```shell
 raise TypeError("Not a boolean value: %r" % value) 
