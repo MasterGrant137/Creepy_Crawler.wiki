@@ -1,9 +1,9 @@
 # Entity Relationship Diagram
 ![entity relationship diagram](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/app_images/erd.jpg)
-
+---
 # React Data Flow
 ![React Data Flow](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/app_images/react_data_flow.jpg)
-
+---
 # Redux State Shape
 ```
 {
@@ -46,6 +46,7 @@
   }
 }
 ```
+---
 # Color Palette
 ![color_palette](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/app_images/color_palette.png)
 
