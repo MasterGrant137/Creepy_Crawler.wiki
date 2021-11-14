@@ -1,3 +1,62 @@
+# First Render Causes 404 Error in Dev Tools
+## Error
+Error, resulting in 404 in console of dev tools
+127.0.0.1 - - [09/Nov/2021 14:59:28] "GET /creepycrawler/settings/ HTTP/1.1" 200 -
+127.0.0.1 - - [09/Nov/2021 14:59:45] "GET /settings HTTP/1.1" 404 -
+
+## Answer
+This problem arose out of dissonance between the loaded assets from my Flask backend and my App.js routes. Everything would load, and the site would be fully functionally; however, the error would persist. I changed my frontend routes to reflect my backend routes and the issue was rectified. This meant changing the route in App.js from /settings to /creepycrawler/settings/ and then changing any reference to it, such as nav bar button to the same route.
+
+After addressing this, I would get an authorization error in the console when accessing login and signup which could not be amended by simply making the Flask routes outfitted for both GET and POST requests. I discovered that I had an auth route in my backend for both my login and signup authorization which needed to be split up into a route for either (in my backend auth routes and my frontend session store).
+---
+# Handling Internal Server Errors
+## Context
++ I was getting "CSRF Token expired" after leaving my application open for the night then awaking and trying to submit a form. It was popping up as an alert which is how the errors that pass my first layer—pre-validation—get formatted. This was undesirable, but in order to do anything about it I'd have to see the error again. 
+	+ So, I had to dig into how the token expiration was implemented in WTForms, and so I perused my .venv folder library and found the file responsible. I attempted to change "timedelta" to seconds in order to see it immediately; however, this was unsuccessful so I left it at minutes and changed the value to 1. This too was unsuccessful in triggering the error. 
+	+ I shut down my backend and my frontend and tried again, still wasn't triggered. I went into dev tools and attempted to change the expiration of the CSRF_TOKEN; however, a new one would just generate. 
+
+## Answer
++ For time efficiency purposes, I did what I’ve done in other scenarios where testing a case-specific invalid value was not viable for a given validation: I plugged in an expression that would resolve to a falsy value like "1 = 2" in my backend routes and changed the status code for the error to 500.
+	+ That way I could emulate what the response would be if the frontend received a 500 status code error. I then wrote conditions to outfit all my frontend routes to catch such an error, refreshing the DOM if a backend server error were to arise instead of delivering them a message to do it themselves or doing nothing at all.
+	+ The only thing I have to watch out for is the fact that this can mask errors that occur if one isn’t aware of or forgets this auto refresh. I’ve observed several internal server errors that would have escaped my attention had I not been vigilant. Notwithstanding, it seems to be a sound fallback for the client. This is natural, so often in the process of protecting the client or program, obstacles present themselves for testing or bug hunting. HTML pre-validations attributes are an example. One has to comment them out just to test one’s backend forms. So, as with any codebase, one should be wary and willing to circumvent protective code for testing.
+---
+# Object Not Iterable in Flask Form
+## Error
+TypeError: 'function' object is not iterable
+
+## Answer
+My Flask validation form had a custom function as the second argument (after the field label) in one of my input validations. That's why the program was rejecting it, it needed to be in a list and assigned to an attribute:
+```py
+password = PasswordField('password', validators=[DataRequired(message='xyz'), customFunc])
+
+not 
+
+password = PasswordField('password', customFunc)
+```
+---
+# Field Manipulation in Flask Forms 
+## Context
+I was wondering just what it would take to confuse my Flask forms since the labels I have in my backend form validators do not match my frontend, and I realized that WTForms may be resolving this by matching the input type with the field provided in the backend. So, I changed my string field to a password field for my email input and it didn't know where to look, even when the label was specified. My next test was to see if changing the order of same-type inputs could throw it off. I changed all references to the input with fruit names and only the variable names were left untampered with for later reassembly. The inputs were still registering correctly which really struck me as bizarre. 
+
+Finally, I changed the variable names too, making some comments to put it back together after. That broke it! It was really wild to see how the form was picking up on the variable names of each field and attempting to resolve that with the label coming from the frontend. The only place I've encountered anything similar in my Finstagram project, I'll quote what I wrote about it here:
+```
+For security and aesthetic purposes, the autocomplete is turned off on the forms. Google has pattern matching algorithms, however, which attempt to pick up any indicators that the field is referencing an email. It searches for placeholders and if no placeholder is set, it looks at any available labels, in my case it tried to read my aria-label. Note that autocomplete='off' doesn't work by itself though it does take care of some inputs. One has to experiment with words to bypass this behavior.
+```
+
+## Question
+This curiosity ended up paying dividends when I encountered a bug in another form. I couldn't get one of the validations to work.
+
+## Answer
+I changed the variable in my form to match the name of the label on my frontend input and it worked liked a charm. I found that the letter case can be different and spaces on the frontend are represented as underscores on the backend. This confirmed a few conjectures I had about how flask must be resolving the frontend label and backend variable. Look at the following example which models what I gleaned:
++ Backend Form
+	```py
+	 var_name = StringField('text', [Length(max=10, message='xyz')])
+	```
++ Frontend Form
+	```js
+	<label htmlFor='x-y-z'>Var Name</label>
+	```
+---
 # Backend Nesting Error
 ## Error
 ```shell
