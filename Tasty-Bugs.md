@@ -1,3 +1,38 @@
+# History Order Bug
+
+*backend routes*
+<br>
+![backend_routes](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_order_bug_images/backend_routes.png)
+
+At this point, my object is this in the backend:
+
+![backend_terminal](./images/backend_terminal.png)
+
+It's a list of 87 entries ordered how I would like. It is then parsed by json on the frontend here:
+
+![frontend_routes](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_order_bug_images/backend_terminal.png)
+
+The order and functional structure is maintained, the only visible difference being that the indices are visible in the frontend console:
+
+![frontend_console](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_order_bug_images/frontend_console_1.png)
+
+Where the data finally loses its order is in the READ_HISTORY case of my history reducer:
+
+![history_reducer](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_order_bug_images/history_reducer.png)
+
+The data is now ordered by index:
+
+![frontend_console_2](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_order_bug_images/frontend_console_2.png)
+<br>
+It will also appear as such in my state.
+
+The conundrum is the following:
+I need to have my indices match the ids for the sake of O(1) lookup time for my patch and delete operations. So, albeit I have been able to maintain the order of the data by spreading entries and newState in my READ_HISTORY case:  `return {...entries,...newState}` instead of using a forEach method, the result is only beneficial for my read operation. 
+
+As you'll see in the following picture, the re-indexing kills any instant lookup time chances:
+
+![frontend_console_3](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_order_bug_images/frontend_console_3.png)
+I want instant lookup time as well as the order coming from my backend. Preferably, I would like to maintain this order rather than recreate it on the other side, through some frontend sort; however, I'm open to anything that allows me to attain this functionality without dramatically hurting the performance of my other operations. 
 ---
 # History Entry Bug
 **Error Type:** Semantic
@@ -41,6 +76,7 @@ By this point, I'm receiving all the values I expect. Initially, I faced an issu
 This route is hit:
 
 *backend_history_routes*
+<br>
 ![backend_history_routes](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_entry_bug_images/backend_history_routes.png)
 
 The print statement doesn't make it inside of the conditional, as evinced in my terminal:
