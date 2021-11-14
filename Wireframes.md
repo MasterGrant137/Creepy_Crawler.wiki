@@ -1,1 +1,1 @@
-![Creepy Crawler wireframe](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/wireframe_1.jpg)
+![Creepy Crawler wireframe](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/wireframes/wireframe_1.jpg)
