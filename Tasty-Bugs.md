@@ -100,6 +100,7 @@ Useful Tips
 + [possible bug origin](#possible-bug-origin)
 
 **Frontend**
+
 The entry is made here
 *frontend_display*
 <br>
