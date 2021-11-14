@@ -121,7 +121,7 @@ It's sent to my store and processed by my thunk and reducer
 ![frontend_history_reducer](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_entry_bug_images/frontend_history_reducer.png)
 
 By this point, I'm receiving all the values I expect. Initially, I faced an issue with new Date() unexpectedly returning an object albeit appearing as a string; however, that was rectified. Here is what my console looks like:
-<br>
+
 *frontend_console*
 <br>
 ![frontend_console](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_entry_bug_images/frontend_console.png)
@@ -129,12 +129,12 @@ By this point, I'm receiving all the values I expect. Initially, I faced an issu
 **Backend**
 
 ### Bug Manifestation
-This route is hit.
+This route is hit:
 
 *backend_history_routes*
 ![backend_history_routes](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_entry_bug_images/backend_history_routes.png)
 
-The print statement doesn't make it inside of the conditional, as evinced in my terminal.
+The print statement doesn't make it inside of the conditional, as evinced in my terminal:
 
 *backend_terminal*
 <br>
