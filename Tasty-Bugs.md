@@ -54,7 +54,6 @@ TypeError: edit_user_profile() got an unexpected keyword argument 'settingID'
 + I was getting "CSRF Token expired" after leaving my application open for the night then awaking and trying to submit a form. It was popping up as an alert which is how the errors that pass my first layer—pre-validation—get formatted. This was undesirable, but in order to do anything about it I'd have to see the error again. 
 	+ So, I had to dig into how the token expiration was implemented in WTForms, and so I perused my .venv folder library and found the file responsible. I attempted to change "timedelta" to seconds in order to see it immediately; however, this was unsuccessful so I left it at minutes and changed the value to 1. This too was unsuccessful in triggering the error. 
 	+ I shut down my backend and my frontend and tried again, still wasn't triggered. I went into dev tools and attempted to change the expiration of the CSRF_TOKEN; however, a new one would just generate. 
-
 ## Answer
 + For time efficiency purposes, I did what I’ve done in other scenarios where testing a case-specific invalid value was not viable for a given validation: I plugged in an expression that would resolve to a falsy value like "1 = 2" in my backend routes and changed the status code for the error to 500.
 	+ That way I could emulate what the response would be if the frontend received a 500 status code error. I then wrote conditions to outfit all my frontend routes to catch such an error, refreshing the DOM if a backend server error were to arise instead of delivering them a message to do it themselves or doing nothing at all.
@@ -82,7 +81,6 @@ Finally, I changed the variable names too, making some comments to put it back t
 ```
 For security and aesthetic purposes, the autocomplete is turned off on the forms. Google has pattern matching algorithms, however, which attempt to pick up any indicators that the field is referencing an email. It searches for placeholders and if no placeholder is set, it looks at any available labels, in my case it tried to read my aria-label. Note that autocomplete='off' doesn't work by itself though it does take care of some inputs. One has to experiment with words to bypass this behavior.
 ```
-
 ## Question
 This curiosity ended up paying dividends when I encountered a bug in another form. I couldn't get one of the validations to work.
 
@@ -146,7 +144,6 @@ if c not in d:
 # Trouble Deploying to Heroku
 ## Context
 + As I was cleaning up my directory structure, I noticed superfluous node_modules folders in my project root. After deleting them, other errors started to arise, locally and when trying to deploy. I tried several things but finally one error gave me steps to follow in my frontend console:
-
 ## Answer
 ```shell
 To fix the dependency tree, try following the steps below in the exact order:
