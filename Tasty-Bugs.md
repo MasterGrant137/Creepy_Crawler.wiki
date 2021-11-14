@@ -13,19 +13,23 @@
     ![planning_3](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/create_theme_planning_images/planning_3.jpeg)
 ---
 # Mixing Data with Form Data Interface
-## E1
+## Questions and Answers
+**E1**
 ```shell
 werkzeug.exceptions.BadRequestKeyError: 400 Bad Request:
 The browser (or proxy) sent a request that this server
 could not understand. KeyError: 'setting_id'
 ```
-## S1
+
+**S1**
 + I discovered that I was using `request.files` for non-file keys of the form data. I changed my program to accept the non-file data with `request.form` and the file data with `request.files` and everything started coming together.
-## E2
+
+**E2**
 ```shell
 raise TypeError("Not a boolean value: %r" % value) 
 ```
-## S2
+
+**S2**
 + I found that formData.append turns the appended data into a string which I had to account for on the receiving end (my Python routes) since my db was expecting a boolean. 
   + Albeit the input data (`checked` attribute of a checkbox) came back as a boolean, it lost that type in the process of appending to form data and had to be type-casted back in my Python routes.
 + This allowed me to phase out the previous system I had for uploading media and other theme data. 
