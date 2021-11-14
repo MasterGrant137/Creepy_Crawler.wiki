@@ -5,9 +5,8 @@ Error, resulting in 404 in console of dev tools
 127.0.0.1 - - [09/Nov/2021 14:59:45] "GET /settings HTTP/1.1" 404 -
 
 ## Answer
-This problem arose out of dissonance between the loaded assets from my Flask backend and my App.js routes. Everything would load, and the site would be fully functionally; however, the error would persist. I changed my frontend routes to reflect my backend routes and the issue was rectified. This meant changing the route in App.js from /settings to /creepycrawler/settings/ and then changing any reference to it, such as nav bar button to the same route.
-
-After addressing this, I would get an authorization error in the console when accessing login and signup which could not be amended by simply making the Flask routes outfitted for both GET and POST requests. I discovered that I had an auth route in my backend for both my login and signup authorization which needed to be split up into a route for either (in my backend auth routes and my frontend session store).
++ This problem arose out of dissonance between the loaded assets from my Flask backend and my App.js routes. Everything would load, and the site would be fully functionally; however, the error would persist. I changed my frontend routes to reflect my backend routes and the issue was rectified. This meant changing the route in App.js from /settings to /creepycrawler/settings/ and then changing any reference to it, such as nav bar button to the same route.
++ After addressing this, I would get an authorization error in the console when accessing login and signup which could not be amended by simply making the Flask routes outfitted for both GET and POST requests. I discovered that I had an auth route in my backend for both my login and signup authorization which needed to be split up into a route for either (in my backend auth routes and my frontend session store).
 ---
 # Handling Internal Server Errors
 ## Context
@@ -35,7 +34,7 @@ password = PasswordField('password', customFunc)
 ```
 ---
 # Field Manipulation in Flask Forms 
-## Context
+## Context and Answer
 I was wondering just what it would take to confuse my Flask forms since the labels I have in my backend form validators do not match my frontend, and I realized that WTForms may be resolving this by matching the input type with the field provided in the backend. So, I changed my string field to a password field for my email input and it didn't know where to look, even when the label was specified. My next test was to see if changing the order of same-type inputs could throw it off. I changed all references to the input with fruit names and only the variable names were left untampered with for later reassembly. The inputs were still registering correctly which really struck me as bizarre. 
 
 Finally, I changed the variable names too, making some comments to put it back together after. That broke it! It was really wild to see how the form was picking up on the variable names of each field and attempting to resolve that with the label coming from the frontend. The only place I've encountered anything similar in my Finstagram project, I'll quote what I wrote about it here:
