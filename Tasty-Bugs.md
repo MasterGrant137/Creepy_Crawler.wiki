@@ -1,5 +1,7 @@
 # History Order Bug
 
+*CRUD — create, read, update, delete*
+
 *backend routes*
 <br>
 ![backend_routes](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_order_bug_images/backend_routes.png)
@@ -32,10 +34,6 @@ I need to have my indices match the ids for the sake of O(1) lookup time for my 
 As you'll see in the following picture, the re-indexing kills any instant lookup time chances:
 
 ![frontend_console_3](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_order_bug_images/frontend_console_3.png)
-
-History Page Optimization
-
-*CRUD — create, read, update, delete*
 
 **What I wanted:**
 + O(1) lookup time for UD operations
