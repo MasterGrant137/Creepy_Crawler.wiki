@@ -1,3 +1,104 @@
+---
+# History Entry Bug
+**Error Type:** Semantic
+
+**Top-Level Description**: My search is not being logged to my database's history table.
+
++ [Bug Manifestation](#bug-manifestation)
++ [Possible Bug Origin](#possible-bug-origin)
+
+**Frontend**
+
+The entry is made here
+*frontend_display*
+<br>
+![frontend_display](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_entry_bug_images/frontend_display.png)
+
+I send the relevant data from my search form's onChange event and dispatch in my searchHandler function
+*frontend_search_page_component*
+<br>
+![frontend_search_page_component](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_entry_bug_images/frontend_display.png)
+
+
+It's sent to my store and processed by my thunk and reducer
+*frontend_history_thunk*
+<br>
+![frontend_history_thunk](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_entry_bug_images/frontend_history_thunk.png)
+
+*frontend_history_reducer*
+<br>
+![frontend_history_reducer](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_entry_bug_images/frontend_history_reducer.png)
+
+By this point, I'm receiving all the values I expect. Initially, I faced an issue with new Date() unexpectedly returning an object albeit appearing as a string; however, that was rectified. Here is what my console looks like:
+
+*frontend_console*
+<br>
+![frontend_console](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_entry_bug_images/frontend_console.png)
+
+**Backend**
+
+### Bug Manifestation
+This route is hit:
+
+*backend_history_routes*
+![backend_history_routes](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_entry_bug_images/backend_history_routes.png)
+
+The print statement doesn't make it inside of the conditional, as evinced in my terminal:
+
+*backend_terminal*
+<br>
+![backend_terminal](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_entry_bug_images/backend_terminal.png)
+This makes me think that the form may not be validating as expected.
+
+### Possible Bug Origin
+The route summons the following form:
+
+*backend_search_form*
+<br>
+![backend_search_form](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_entry_bug_images/backend_search_form.png)
+
+Here are relevant snippets from my database tables:
+
+*backend_histories_table*
+<br>
+![backend_histories_table](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_entry_bug_images/backend_histories_table.png)
+
+*backend_users_table*
+<br>
+![backend_users_table](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_entry_bug_images/backend_users_table.png)
+
+### Solution
++ csrf token in routes
+    + or can't post
++ trailing slash in store request
+    + prevented need to use `strict_slashes=False`
+      to address Flask trailing comma error
++ keys dispatched in search page must match backend route and form keys
+    + or can't post
++ headers in post
+    + or can't post
++ visit needs to allow null
+    + or can't post
+---
+# Trouble With Automatic Deployment to Heroku
+
+## Solution
+
+I migrated my db to Heroku again and got GitHub actions in order:
+
+```shell
+heroku run -a creepy-crawler-1 flask seed undo
+heroku run -a creepy-crawler-1 flask db migrate
+heroku run -a creepy-crawler-1 flask db upgrade
+heroku run -a creepy-crawler-1 flask seed all
+```
+
+```
+GitHub Actions
+	- Repo key
+	- Block of code for yml
+```
+---
 # AWS Integration Bug
 ## Questions and Answers
 
@@ -90,85 +191,3 @@ Useful Tips
 		</Message><AWSAccessKeyId>12345EXAMPLE</AWSAccessKeyId>
 		```
 	+ I shut down all of my servers and restarted my shell. This addressed the previous error, but that's when I first encountered the `<Message>Access Denied</Message>` error. This would foreshadow what I would later view on my aws account when I uploaded manually. As aforementioned, this was rectified by changing my `Bucket policy` settings.
----
-# History Entry Bug
-**Error Type:** Semantic
-
-**Top-Level Description**: My search is not being logged to my database's history table.
-
-+ [Bug Manifestation](#bug-manifestation)
-+ [Possible Bug Origin](#possible-bug-origin)
-
-**Frontend**
-
-The entry is made here
-*frontend_display*
-<br>
-![frontend_display](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_entry_bug_images/frontend_display.png)
-
-I send the relevant data from my search form's onChange event and dispatch in my searchHandler function
-*frontend_search_page_component*
-<br>
-![frontend_search_page_component](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_entry_bug_images/frontend_display.png)
-
-
-It's sent to my store and processed by my thunk and reducer
-*frontend_history_thunk*
-<br>
-![frontend_history_thunk](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_entry_bug_images/frontend_history_thunk.png)
-
-*frontend_history_reducer*
-<br>
-![frontend_history_reducer](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_entry_bug_images/frontend_history_reducer.png)
-
-By this point, I'm receiving all the values I expect. Initially, I faced an issue with new Date() unexpectedly returning an object albeit appearing as a string; however, that was rectified. Here is what my console looks like:
-
-*frontend_console*
-<br>
-![frontend_console](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_entry_bug_images/frontend_console.png)
-
-**Backend**
-
-### Bug Manifestation
-This route is hit:
-
-*backend_history_routes*
-![backend_history_routes](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_entry_bug_images/backend_history_routes.png)
-
-The print statement doesn't make it inside of the conditional, as evinced in my terminal:
-
-*backend_terminal*
-<br>
-![backend_terminal](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_entry_bug_images/backend_terminal.png)
-This makes me think that the form may not be validating as expected.
-
-### Possible Bug Origin
-The route summons the following form:
-
-*backend_search_form*
-<br>
-![backend_search_form](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_entry_bug_images/backend_search_form.png)
-
-Here are relevant snippets from my database tables:
-
-*backend_histories_table*
-<br>
-![backend_histories_table](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_entry_bug_images/backend_histories_table.png)
-
-*backend_users_table*
-<br>
-![backend_users_table](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_entry_bug_images/backend_users_table.png)
-
-### Solution
-+ csrf token in routes
-    + or can't post
-+ trailing slash in store request
-    + prevented need to use `strict_slashes=False`
-      to address Flask trailing comma error
-+ keys dispatched in search page must match backend route and form keys
-    + or can't post
-+ headers in post
-    + or can't post
-+ visit needs to allow null
-    + or can't post
----
