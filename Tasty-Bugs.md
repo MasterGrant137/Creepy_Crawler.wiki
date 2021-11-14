@@ -147,6 +147,7 @@ if c not in d:
 ## Context
 + As I was cleaning up my directory structure, I noticed superfluous node_modules folders in my project root. After deleting them, other errors started to arise, locally and when trying to deploy. I tried several things but finally one error gave me steps to follow in my frontend console:
 
+## Answer
 ```shell
 To fix the dependency tree, try following the steps below in the exact order:
 
