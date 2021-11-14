@@ -1,4 +1,3 @@
-Welcome to the Creepy_Crawler wiki!
 # Entity Relationship Diagram
 ![entity relationship diagram](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/app_images/erd.jpg)
 
