@@ -33,7 +33,87 @@ As you'll see in the following picture, the re-indexing kills any instant lookup
 
 ![frontend_console_3](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_order_bug_images/frontend_console_3.png)
 
-I want instant lookup time as well as the order coming from my backend. Preferably, I would like to maintain this order rather than recreate it on the other side, through some frontend sort; however, I'm open to anything that allows me to attain this functionality without dramatically hurting the performance of my other operations. 
+History Page Optimization
+
+*CRUD — create, read, update, delete*
+
+**What I wanted:**
++ O(1) lookup time for UD operations
++ custom ordered backend data
++ minimal dispatches 
+
+**Thought I could:**
++  eliminate the delete and update cases from my switch (they won’t be altering the frontend directly)
++ spread my entries into new state (to preserve the backend ordered data)
++ trigger refresh upon after redirecting to target page 
+
+**Issue that arose:**
++ lost all seamless rendering, had to rely heavily on refresh to update state
+
+## First Fix:
++ made a cached reference object in history_store.js which finally gave a key reference for my UD operations, allowing for O(1) lookup
++ it prevents me from having to refresh my entire DOM every time an entry is deleted
++ as mentioned, my update operation can seamlessly change a clicked element's data but the order of all the elements on the DOM can only be changed on refresh since that information is coming from the thunk belonging to the read operation
+    + In this instance, the O(1) lookup time is overshadowed by the fact that I refresh upon redirect, so by the time one goes back to history, everything is ordered properly
+
+## Solution:
++ I made my backend return more. Instead of creating a reference object on the frontend to manipulate the DOM then refreshing anytime the history page was accessed to prevent from duplicate key errors in React, I just dispatched the newly ordered content for each CRUD operation. 
++ The database is already being manipulated, all that was added was a more general query to grab all of the entries afterward and a return that type-casted the all the ordered entries into a dictionary as opposed to merely a success message (for `DELETE`) or an individual entry (for `UPDATE` and `CREATE`). `READ` was already outfitted for this activity. This eliminated the following:
+    + all window refreshed when accessing history
+    + reference object for CRUD operations
+    + entry data updates but history does not reorganize
+
++ The previous way was giving the illusion of a dynamic page by manipulating the DOM directly and refreshing it right before it was re-accessed (e.g., by a search entry being added or by clicking to another page on the site and clicking back). This destroyed any performance benefit the reference object offered and detracted from the UX.
++ In conclusion, the solution to my initial conundrum was to manipulate my backend as usual (e.g., send delete request, have db delete) but return a more thorough response to my frontend (i.e., all entries instead of merely one entry or a success message) for dispatch.
+    + One can see how substantial this development was for my application as it eliminated the last of page refreshes governing my site's core functionality (only present for 500 internal server errors now)—a true boon to my application's performance, the user experience, and code readability.
+
+For reference, my history reducer went from:
+```js
+const initialState = {}
+let newState;
+let historyCache = {};
+
+export const historyReducer = (state = initialState, action) => {
+    newState = {...state};
+    switch (action.type) {
+        case CREATE_HISTORY:
+            const entry = action.payload.history;
+            newState[entry.id] = entry;
+            return newState;
+        case READ_HISTORY:
+            const entries = action.payload.history;
+            entries.forEach((entry, idx) => historyCache[entry.id] = idx)
+            return {...entries,...newState};
+        case UPDATE_HISTORY:
+            const updateEntry = action.payload.history;
+            newState[historyCache[updateEntry.id]].updated_at = updateEntry['updated_at'];
+            newState[historyCache[updateEntry.id]].tz = updateEntry.tz;
+            newState[historyCache[updateEntry.id]].tz_abbrev = updateEntry['tz_abbrev']
+            return newState;
+        case DELETE_HISTORY:
+            const entryID = action.payload;
+            delete newState[historyCache[entryID]];
+            return newState;
+        default:
+            return state;
+    }
+}
+```
+to the following:
+```js
+const initialState = {};
+
+export const historyReducer = (state = initialState, action) => {
+    switch (action.type) {
+    case CRUD_HISTORY: {
+        const entries = action.payload.history;
+        return { ...entries };
+    }
+    default:
+        return state;
+    }
+};
+```
 ---
 # History Entry Bug
 **Error Type:** Semantic
