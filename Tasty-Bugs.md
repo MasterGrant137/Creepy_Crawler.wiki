@@ -128,22 +128,24 @@ By this point, I'm receiving all the values I expect. Initially, I faced an issu
 
 **Backend**
 
-### bug manifestation
+### Bug Manifestation
 This route is hit.
 
 *backend_history_routes*
 ![backend_history_routes](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_entry_bug_images/backend_history_routes.png)
 
 The print statement doesn't make it inside of the conditional, as evinced in my terminal.
+
 *backend_terminal*
 <br>
 ![backend_terminal](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_entry_bug_images/backend_terminal.png)
 This makes me think that the form may not be validating as expected.
 
-### possible bug origin
-The route summons the following form
-<br>
+### Possible Bug Origin
+The route summons the following form:
+
 *backend_search_form*
+<br>
 ![backend_search_form](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_entry_bug_images/backend_search_form.png)
 
 Here are relevant snippets from my database tables:
