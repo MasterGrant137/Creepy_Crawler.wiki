@@ -394,7 +394,7 @@ Here are relevant snippets from my database tables:
 ---
 # Heroku Auto Deploy Bug
 
-## Solution
+## Error and Solution
 
 I migrated my db to Heroku again and got GitHub actions in order:
 
