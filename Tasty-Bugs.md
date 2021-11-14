@@ -1,3 +1,62 @@
+# Backend Nesting Error
+## Error
+```shell
+events.js:292
+      throw er; // Unhandled 'error' event
+      ^
+Error [ERR_STREAM_WRITE_AFTER_END]: write after end
+    at writeAfterEnd (_http_outgoing.js:668:15)
+    at ServerResponse.end (_http_outgoing.js:789:7)
+    at ServerResponse.end (/Users/alejandrogrant/Desktop/code_playgrounds/app-acad-projects/key_projects_aa/Creepy_Crawler/react-app/node_modules/compression/index.js:107:21)
+    at ProxyServer.<anonymous> (/Users/alejandrogrant/Desktop/code_playgrounds/app-acad-projects/key_projects_aa/Creepy_Crawler/react-app/node_modules/react-dev-utils/WebpackDevServerUtils.js:345:9)
+    at ProxyServer.emit (/Users/alejandrogrant/Desktop/code_playgrounds/app-acad-projects/key_projects_aa/Creepy_Crawler/react-app/node_modules/eventemitter3/index.js:210:27)
+    at ClientRequest.proxyError (/Users/alejandrogrant/Desktop/code_playgrounds/app-acad-projects/key_projects_aa/Creepy_Crawler/react-app/node_modules/http-proxy/lib/http-proxy/passes/web-incoming.js:165:18)
+    at ClientRequest.emit (events.js:315:20)
+    at Socket.socketErrorListener (_http_client.js:469:9)
+    at Socket.emit (events.js:315:20)
+    at emitErrorNT (internal/streams/destroy.js:106:8)
+Emitted 'error' event on ServerResponse instance at:
+    at writeAfterEndNT (_http_outgoing.js:727:7)
+    at processTicksAndRejections (internal/process/task_queues.js:81:21) {
+  code: 'ERR_STREAM_WRITE_AFTER_END'
+}
+```
+## Solution
+This is the second time I ran into this error, last time was with AWS when I included application/json in the header for my file transfer to my backend (before I embedded the request in formData with other input values). It shut down my entire frontend after being hit just like before; however, this time it was attributed to the structure of my backend routes. I nested all the conditions in my edit route in a manner that was returning something unexpected to my frontend store. So, what I did was reorganize my backend routes so that instead of nesting every condition inside of a higher order condition and returning errors if any of those internal conditions were not met, I paired each error return with its negative condition and returned if that negative condition was met. This solved the issue and made the code far clearer and open to maintenance. 
+
+For reference, instead of doing:
+```py
+if a in b:
+    do something = c
+return { 'error': 'unsuccessful' }
+    if c in d:
+        do something = e
+    return { 'error': 'unsuccessful' }
+```
+I did the following:
+
+```py
+if a not in b:
+    return { 'error': 'unsuccessful' }
+
+do something = c
+if c not in d:
+    return { 'error': 'unsuccessful' }
+```
+---
+# Trouble Deploying to Heroku
+## Context
++ As I was cleaning up my directory structure, I noticed superfluous node_modules folders in my project root. After deleting them, other errors started to arise, locally and when trying to deploy. I tried several things but finally one error gave me steps to follow in my frontend console:
+
+```shell
+To fix the dependency tree, try following the steps below in the exact order:
+
+  1. Delete package-lock.json (not package.json!) and/or yarn.lock in your project folder.
+  2. Delete node_modules in your project folder.
+  3. Remove "eslint" from dependencies and/or devDependencies in the package.json file in your project folder.
+  4. Run npm install or yarn, depending on the package manager you use.
+```
+---
 # Getting ESLint to Work
 ## Question
 + How do I get ESlint to run in my chosen directory? 
@@ -9,7 +68,7 @@
     "extends": ["airbnb-base"]
   }
   ```
-
+---
 # History Order Bug
 
 *CRUD — create, read, update, delete*
