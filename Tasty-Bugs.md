@@ -1,3 +1,17 @@
+# Styling Create Theme Section
+## Context
++ I was running into issues styling my create theme form since I wanted to display horizontally in three rows. I was initially wondering how I would position 10 elements with their respective labels in three rows, dynamically changing based on the screen width.
+        ![planning_1](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/create_theme_planning_images/planning_1.jpeg)
+	+ There were other peculiarities like element borders misaligning because of their container's sizes and dynamic style changes for my theme tester; however the positioning of the elements was the crux. 
+	+ Grid was an option; however, the labels would be displayed inline which threw off my hopes of having them above the inputs in their respective rows. So I though that absolutely positioned elements within an a relatively positioned parent would be the way to go. 
+		+ That was partially successful but there were considerable obstacles one would have to traverse to make them truly dynamic, obstacles that would require the help of media queries. 
+		+ I reconsidered a built-in solution, ruminating on how one could position those three rows of inputs with each label centered on top of its input. 
+## Answer
++ After some planning, I came to the conclusion that a mix of flexbox, grid, absolute, and relative positioning would perfectly fit my needs. What I did was make a grid on the form level with three rows. Each row had display flex. Within each row were divs containing each input and its label and those divs also had display flex. I then positioned the buttons with position absolute in the relative container which held the form.
+    ![planning_2](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/create_theme_planning_images/planning_2.jpeg)
++ It may initially seem excessive but it was super intuitive how it all came together. I had previously spend a tremendous amount of time trying to get the absolutely positioned elements to be completely dynamic and as soon as I switched my plan and used the grid-flex-flex strategy, my inputs were positioned correctly in minutes.
+    ![planning_3](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/create_theme_planning_images/planning_3.jpeg)
+---
 # Mixing Data with Form Data Interface
 ## E1
 ```shell
