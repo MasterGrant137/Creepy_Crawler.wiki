@@ -49,10 +49,10 @@ As you'll see in the following picture, the re-indexing kills any instant lookup
 + lost all seamless rendering, had to rely heavily on refresh to update state
 
 ## First Fix
-+ made a cached reference object in history_store.js which finally gave a key reference for my UD operations, allowing for O(1) lookup
-+ it prevents me from having to refresh my entire DOM every time an entry is deleted
-+ as mentioned, my update operation can seamlessly change a clicked element's data but the order of all the elements on the DOM can only be changed on refresh since that information is coming from the thunk belonging to the read operation
-    + In this instance, the O(1) lookup time is overshadowed by the fact that I refresh upon redirect, so by the time one goes back to history, everything is ordered properly
++ I made a cached reference object in history_store.js which finally gave a key reference for my UD operations, allowing for O(1) lookup.
+    + It prevents me from having to refresh my entire DOM every time an entry is deleted
+    + As mentioned, my update operation can seamlessly change a clicked element's data but the order of all the elements on the DOM can only be changed on refresh since that information is coming from the thunk belonging to the read operation.
+    + In this instance, the O(1) lookup time is overshadowed by the fact that I refresh upon redirect, so by the time one goes back to history, everything is ordered properly.
 
 ## Solution
 + I made my backend return more. Instead of creating a reference object on the frontend to manipulate the DOM then refreshing anytime the history page was accessed to prevent from duplicate key errors in React, I just dispatched the newly ordered content for each CRUD operation. 
