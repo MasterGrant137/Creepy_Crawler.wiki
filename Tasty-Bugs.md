@@ -387,21 +387,23 @@ GitHub Actions
 # AWS Integration Bug
 ## Questions and Answers
 
-**Q1**: Logging formData directly prints an empty object. How do I check if I appended to formData correctly if it's not serializable?
-**A1**: 
+## Q1
++ Logging formData directly prints an empty object. How do I check if I appended to formData correctly if it's not serializable?
+## A1 
 ```js
 for (let key of formData.values()) {
     console.log(key);
 }
 ```
 
-**Q2**: My request is dying between my frontend and backend. How do I rectify the following errors, the latter which shuts down my entire frontend server?
+## Q2
++ My request is dying between my frontend and backend. How do I rectify the following errors, the latter which shuts down my entire frontend server?
 ```shell
 Could not proxy request /creepycrawler/users/2 from localhost:3000 to http://localhost:5000
 
 Error [ERR_STREAM_WRITE_AFTER_END]: write after end 
 ```
-**A2**:
+## A2
 ```js
 /* 
 Remove this from your requesting thunk.
@@ -413,16 +415,19 @@ headers: {
 },
 ```
 
-**Q3**: How do I fix the error `hex attribute doesn't exist on uuid4`?
-**A3**: In s3_helpers.py, invoke uuid4 (i.e., `uuid.uuid4().hex`).
+## Q3
++ How do I fix the error `hex attribute doesn't exist on uuid4`?
+## A3
++ In s3_helpers.py, invoke uuid4 (i.e., `uuid.uuid4().hex`).
 
-**Q4**: How do I fix the following error?
+## Q4
++ How do I fix the following error?
 ```shell
 An error occurred (InvalidAccessKeyId) when calling the PutObject
 operation: The AWS Access Key Id you provided does not exist in
 our records.
 ```
-**A4**:
+## A4
 + Change `Block public access (bucket settings)` in `Permissions` section of s3 bucket to the following.
 	```
 	Block all public access
@@ -454,7 +459,7 @@ our records.
 	}
 	```
 
-Useful Tips
+## Useful Tips
 + In order to immediately identify the origin of the bug (ie., aws account settings or my code), I uploaded manually to my bucket on my browser and tried the view the image url. It gave back a concise error telling me I wasn't authorized to view the upload.
 	```
 	<Error>
