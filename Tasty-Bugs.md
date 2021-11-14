@@ -6,7 +6,7 @@
 
 At this point, my object is this in the backend:
 
-![backend_terminal](./images/backend_terminal.png)
+![backend_terminal](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_order_bug_images/backend_terminal.png)
 
 It's a list of 87 entries ordered how I would like. It is then parsed by json on the frontend here:
 
