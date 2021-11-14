@@ -155,6 +155,17 @@ if c not in d:
     return { 'error': 'unsuccessful' }
 ```
 ---
+# JavaScript Global Flag Regex Bug
+## Context
++ Not only does the JavaScript g flag not stop at the first match within a given string, it is will match over subsequent calls. 
+## Answer
+To solve the bug I encountered, I stripped down my surrounding code. This allowed me to isolate and eliminate the behavior. I had multiple test methods being called for debugging purposes but they were ironically perpetuating the bug by summoning the g flag before it was intended. I removed the extra methods along with any unnecessary g flags. This is the behavior reduced to its most bare components:
+    ```js
+        const r = /\w/g;
+        const testA = r.test('word'); // true
+        const testB = r.test('1');  // false
+    ```
+---
 # Trouble Deploying to Heroku
 ## Context
 + As I was cleaning up my directory structure, I noticed superfluous node_modules folders in my project root. After deleting them, other errors started to arise, locally and when trying to deploy. I tried several things but finally one error gave me steps to follow in my frontend console:
