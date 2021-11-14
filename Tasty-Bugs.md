@@ -1,12 +1,31 @@
+Flask Migration Bug
+## Error
+    ```
+    File "/Users/.../Creepy_Crawler
+    /.venv/lib/python3.9/site-packages/flask_login/utils.py", line 272, in decorated_view
+    return func(*args, **kwargs)
+    TypeError: edit_user_profile() got an unexpected keyword argument 'settingID'
+    ```
+    + There was no parameter in my function to match the route param. So, albeit the function param
+      was not explicitly used within the function, it was still needed for the route.
+    ```py
+    @user_routes.route('/profile/<int:settingID>', methods=['PATCH'])
+    ...
+    def edit_user_profile(settingID): 
+        ... 
+    ```
+## Solution
++ I encountered a situation where Flask-Migrate wasn't updating my tables. I had to and manually set the type of one of the erroring table columns to resolve the issue. This occurred after I had un-seeded, migrated, and upgraded several times for my project. The error would consistently show the wrong data type for one of the columns I had just updated. Later, I discovered that this (along with modifying the Alembic files directly) may have resulted in my database's corruption. I ended up having to drop and recreate my database locally and on Heroku. What I've learned is that individual changes to values and types within a given column don't reliably register in Alembic so it's best to just delete, migrate, upgrade, add the modified column, migrate, and upgrade if you want to see the changes to a section of your column reflected in your database.
+---
 # First Render Causes 404 Error in Dev Tools
 ## Error
-Error, resulting in 404 in console of dev tools
+```shell
 127.0.0.1 - - [09/Nov/2021 14:59:28] "GET /creepycrawler/settings/ HTTP/1.1" 200 -
 127.0.0.1 - - [09/Nov/2021 14:59:45] "GET /settings HTTP/1.1" 404 -
-
-## Answer
-+ This problem arose out of dissonance between the loaded assets from my Flask backend and my App.js routes. Everything would load, and the site would be fully functionally; however, the error would persist. I changed my frontend routes to reflect my backend routes and the issue was rectified. This meant changing the route in App.js from /settings to /creepycrawler/settings/ and then changing any reference to it, such as nav bar button to the same route.
-+ After addressing this, I would get an authorization error in the console when accessing login and signup which could not be amended by simply making the Flask routes outfitted for both GET and POST requests. I discovered that I had an auth route in my backend for both my login and signup authorization which needed to be split up into a route for either (in my backend auth routes and my frontend session store).
+```
+## Solution
++ This problem arose out of dissonance between the loaded assets from my Flask backend and my App.js routes. Everything would load, and the site would be fully functionally; however, the error would persist. I changed my frontend routes to reflect my backend routes and the issue was rectified. This meant changing the route in App.js from */settings* to */creepycrawler/settings/* and then changing any reference to it, such as nav bar button to the same route.
++ After addressing this, I would get an authorization error in the console when accessing login and signup which could not be amended by simply making the Flask routes outfitted for both `GET` and `POST` requests. I discovered that I had an auth route in my backend for both my login and signup authorization which needed to be split up into a route for either (in my backend auth routes and my frontend session store).
 ---
 # Handling Internal Server Errors
 ## Context
@@ -23,7 +42,7 @@ Error, resulting in 404 in console of dev tools
 ## Error
 TypeError: 'function' object is not iterable
 
-## Answer
+## Solution
 My Flask validation form had a custom function as the second argument (after the field label) in one of my input validations. That's why the program was rejecting it, it needed to be in a list and assigned to an attribute:
 ```py
 password = PasswordField('password', validators=[DataRequired(message='xyz'), customFunc])
@@ -34,7 +53,7 @@ password = PasswordField('password', customFunc)
 ```
 ---
 # Field Manipulation in Flask Forms 
-## Context and Answer
+## Context
 I was wondering just what it would take to confuse my Flask forms since the labels I have in my backend form validators do not match my frontend, and I realized that WTForms may be resolving this by matching the input type with the field provided in the backend. So, I changed my string field to a password field for my email input and it didn't know where to look, even when the label was specified. My next test was to see if changing the order of same-type inputs could throw it off. I changed all references to the input with fruit names and only the variable names were left untampered with for later reassembly. The inputs were still registering correctly which really struck me as bizarre. 
 
 Finally, I changed the variable names too, making some comments to put it back together after. That broke it! It was really wild to see how the form was picking up on the variable names of each field and attempting to resolve that with the label coming from the frontend. The only place I've encountered anything similar in my Finstagram project, I'll quote what I wrote about it here:
