@@ -1,4 +1,4 @@
-Getting ESLint to Work
+# Getting ESLint to Work
 ## Question
 + How do I get ESlint to run in my chosen directory? 
     + I did `npm install —save-dev eslint` and `npx eslint —init`, then configured the *eslintrc.json* in my root but all I have are the warnings that come with the VSCode ESlint extension. The rules I set up in that *eslintrc.json* only work in my top-most directory, not my react-app.
