@@ -12,7 +12,7 @@
 + It may initially seem excessive but it was super intuitive how it all came together. I had previously spend a tremendous amount of time trying to get the absolutely positioned elements to be completely dynamic and as soon as I switched my plan and used the grid-flex-flex strategy, my inputs were positioned correctly in minutes.
     ![planning_3](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/create_theme_planning_images/planning_3.jpeg)
 ---
-# Mixing Data with Form Data Interface
+# Mixing Data with Form Data
 ## Questions and Answers
 **E1**
 ```shell
@@ -57,14 +57,14 @@ TypeError: edit_user_profile() got an unexpected keyword argument 'settingID'
 ## Solution
 + I encountered a situation where Flask-Migrate wasn't updating my tables. I had to and manually set the type of one of the erroring table columns to resolve the issue. This occurred after I had un-seeded, migrated, and upgraded several times for my project. The error would consistently show the wrong data type for one of the columns I had just updated. Later, I discovered that this (along with modifying the Alembic files directly) may have resulted in my database's corruption. I ended up having to drop and recreate my database locally and on Heroku. What I've learned is that individual changes to values and types within a given column don't reliably register in Alembic so it's best to just delete, migrate, upgrade, add the modified column, migrate, and upgrade if you want to see the changes to a section of your column reflected in your database.
 ---
-# First Render Causes 404 Error in Dev Tools
+# 404 Error on First Render
 ## Error
 ```shell
 127.0.0.1 - - [09/Nov/2021 14:59:28] "GET /creepycrawler/settings/ HTTP/1.1" 200 -
 127.0.0.1 - - [09/Nov/2021 14:59:45] "GET /settings HTTP/1.1" 404 -
 ```
 ## Solution
-+ This problem arose out of dissonance between the loaded assets from my Flask backend and my App.js routes. Everything would load, and the site would be fully functionally; however, the error would persist. I changed my frontend routes to reflect my backend routes and the issue was rectified. This meant changing the route in App.js from */settings* to */creepycrawler/settings/* and then changing any reference to it, such as nav bar button to the same route.
++ This problem arose out of dissonance between the loaded assets from my Flask backend and my App.js routes. Everything would load, and the site would be fully functionally; however, the error would persist on the first render of each page except root. I changed my frontend routes to reflect my backend routes and the issue was rectified. This meant changing the route in App.js from */settings* to */creepycrawler/settings/* and then changing any reference to it, such as nav bar button to the same route.
 + After addressing this, I would get an authorization error in the console when accessing login and signup which could not be amended by simply making the Flask routes outfitted for both `GET` and `POST` requests. I discovered that I had an auth route in my backend for both my login and signup authorization which needed to be split up into a route for either (in my backend auth routes and my frontend session store).
 ---
 # Handling Internal Server Errors
