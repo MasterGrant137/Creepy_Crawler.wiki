@@ -1,3 +1,81 @@
+# Time Toggle Trouble
+## Question
++ On the initial click of the element, there’s no change in state even though a dispatch occurs. Every subsequent click ostensibly behaves as desired. 
+## Context 
++ I convert between 24-hour and 12-hour time at the click of an element on my History page. The conversion process is sound and the backend is being manipulated as expected. 
++ I pull the currently saved time preference from Redux store with `useSelector()` and set that as the default state for the time:
+	```js
+ 	useEffect(() => {
+        	dispatch(readHistoryEntries());
+        	dispatch(readUserSettings());
+    	}, [dispatch]);
+
+    const [toggledClock, toggleClock] = useState(clock24);
+	```
++ The state is changed by the use of a toggle in the element’s click event: 
+	```js
+	onClick={() => {
+        toggleClock((prevClock) => !prevClock);
+        editProfileHandler('clock_24');
+	}}
+	```
++ I couldn’t detect any issues with type or undefined values. 
+## First Fix
++ After reaching out, it was recommended that I change my state default for `toggledClock` from `clock24` to `!clock24`. The fix was effective and consistent. It was suggested that this dissonance between dispatch and state could be attributed to the amount of values I’m changing. 
+    + This made me very curious. It made me think that perhaps I could leverage the asynchronism of async/await to create a more logical amendment if, indeed, it's the time disparity between data processes that is responsible for this.
+## Rumination
++ Now, having had my logic reviewed and deemed sound. I set out to address this bug in a more semantic manner with a fresh perspective.
+    +  No matter what way I altered the code, however, I came back to square one until an idea dawned on me. Perhaps this was, indeed, a logical boolean scenario. It didn’t make sense that there would be timing issues since the dispatch was being hit immediately and there were no apparent race conditions.
+    + I tried to reason with it and it gradually appeared to make sense. The toggled state must be initialized as the opposite of the currently stored preference. This is because all of the icons that represent conversion along with the alts and titles (which I also  outfitted to inform the user dynamically), must be pointing to the what the state would be *after* toggling. For example, the 12-hour icon is presented to switch to 24-hour time and vice versa. 
+    + That’s the logic I had carried through the rest of the code in that section so it was reasonable that it applied here as well. What had confused me while hunting this error, though, is why it ever worked. If the initial condition was wrong, wouldn’t this result in an error consistently antithetical to the solution instead of working on the second click? 
+    + So, I attempted to trace the faulty logic even deeper and the more I dug into my code, the less it all made sense and the more I came to see that the previous fix was illogical. For instance, this line of code `src={clock24 ? clock12Icon : clock24Icon}`, which decides which image is displayed, doesn't make sense with the previous logic. If `clock24` starts off truthy and is then negated with `useState(!clock24);` then how was the `clock12Icon` showing up?
+    + There were many questions and odd behaviors but what embodies the issue is the following section in my edit profile handler:
+        ```js
+        /* 
+        With or without the bang in front of clock24, the
+        toggle does not change the state of toggledClock
+        within the handler. This is true even when it 
+        outputs the desired boolean.
+        */
+
+        const editProfileHandler = (eType) => {
+            if (eType === 'clock_24') {
+                console.log(toggledClock); // prints true
+                toggleClock((prevClock) => !prevClock);
+                console.log(toggledClock); // still prints true
+                dispatch(editProfile({
+                    clock_24: toggledClock,
+                    column: eType,
+                }));
+            }
+        };   
+        ``` 
+        + The fact that the `toggleClock` was not toggling correctly brought me to realize that I would likely need to go back to the drawing board.
+## Solution
++ I began thinking that perhaps all of the state needed to be stripped down. All of the conflicts arising were likely due to a jumbled state. So, to address the degraded data flow, I boiled my code down to the basics. I brought in if/else statements and used a let variable initialized to `clock24`.
+    ```js
+    let toggledClock = clock24;
+
+    const editProfileHandler = (eType) => {
+        if (eType === 'clock_24') {
+            if (clock24 === true) {
+                console.log(toggledClock); // prints false
+                toggledClock = false;
+                console.log(toggledClock); //prints true
+            } else {
+                console.log(toggledClock); // prints true
+                toggledClock = true;
+                console.log(toggledClock); // prints false
+            }
+            dispatch(editProfile({
+                clock_24: toggledClock,
+                column: eType,
+            }));
+        }
+    };   
+    ``` 
+    + And just like that the code started behaving as desired. I was initially wary of variable reassignment since it often falls short of adequately managing state; however, this was definitely a successful use case. 
+---
 # Styling Create Theme Section
 ## Context
 + I was running into issues styling my create theme form since I wanted to display horizontally in three rows. I was initially wondering how I would position 10 elements with their respective labels in three rows, dynamically changing based on the screen width.
