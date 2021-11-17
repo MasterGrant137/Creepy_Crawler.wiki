@@ -362,7 +362,7 @@ The print statement doesn't make it inside of the conditional, as evinced in my 
 ![backend_terminal](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_entry_bug_images/backend_terminal.png)
 This makes me think that the form may not be validating as expected.
 
-### Possible Bug Origin
+## Possible Bug Origin
 The route summons the following form:
 
 *backend_search_form*
