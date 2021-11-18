@@ -1,3 +1,141 @@
+Browser Caching Bug
+## Question
++ When I’m on my site and then navigate to another page off my site and then click the back arrow to access my site again, only JSON is returned, I have to refresh just to see the page again. Any idea how to address this?
+
+## Context and Rumination
++ It must be something to do with the headers of my response. I’ve scoured my front and backend and researched extensively and there are a few behaviors that have quite telling:
+	+ When I navigate from my auth page to another page and then click the back arrow, it throws  a `Unexpected < at position 0 in JSON` error.
+	+ When I navigate from my history page to another external page and back, it returns pure JSON with the header of the response being application/json. 
+		+ When I refresh the page, however, all my content comes back and the following response header is returned  for that page’s `GET` request: `Content-Type: text/html; charset=UTF-8`.
++ What this all tells me is there’s dissonance between data format types. My view needs HTML; however, external access of my site through history traversal is resulting in a JSON object being returned.
++ Another individual that I discovered went through a similar occurrence had this to say about it:
+    *Credit to Jonathan Creamer for [Chrome back button in express caching issue solved](https://www.jonathancreamer.com/chrome-back-button-in-express-caching-issue-solved/):*
+	```
+	Welp, turns out, Chrome doesn't take the headers into
+    account for caching unless you tell it to. It usually
+    only will use the URL and the request method (get, put,
+    etc). In order for Chrome to cache differently based 
+    on the content/type, you have to add a header...
+    ```
+    ```js
+	app.use((req, res, next) => {
+  		res.header("Vary", "X-Requested-With");
+ 	 	next();
+	});
+    ```
+    ```
+    This will allow chrome to cache both the HTML and
+    the JSON pages separately and prevent the issue 
+    from happening.
+    ```
++ This alongside other information gleaned from research truly makes me think there is a header/cache issue that must be resolved. 
++ I was thinking at one point to merely load the page if the user accessed my site from an external site via history by way of something like
+    ```js
+    const performanceEntries = performance.getEntriesByType('navigation');
+    ```
+    + However, none of my frontend code is being hit when this happens. I can't get a console.log through, let alone an event handler utilizing data derived from that method.
++ My backend was not reporting any request coming through, successful or otherwise. I watched for any status code updated and put a print statement to try to see if there was any information whatsoever I could leverage to my advantage. 
++ This did does not occur when navigating between pages on my site, or reloading my DOM. Oddly enough, it doesn't occur on my search page either.
++ Here are my responses annotated (I'll delimit the comments by a `//$` or `//!`):
+    *When Traversing History*
+    ```
+    General
+    -------
+    Request URL: http://localhost:3000/api/history/ //$ request sent
+    Request Method: GET
+    Status Code: 200 OK (from disk cache) //! note the source
+    Remote Address: ...
+    Referrer Policy: strict-origin-when-cross-origin
+
+    Response
+    --------
+    access-control-allow-origin: *
+    Content-Encoding: gzip
+    content-type: application/json //! note the content type
+    date: Thu, 18 Nov 2021 08:52:11 GMT
+    server: ...
+    Vary: Cookie, Accept-Encoding
+    X-Powered-By: ...
+    ```
+
+    *When Reloaded*
+    ```
+    General
+    -------
+    Request URL: http://localhost:3000/api/history/
+    Request Method: GET
+    Status Code: 200 OK
+    Remote Address: ...
+    Referrer Policy: strict-origin-when-cross-origin //$ same as last
+
+    Response
+    --------
+    HTTP/1.1 200 OK
+    X-Powered-By: ...
+    Accept-Ranges: bytes
+    Content-Type: text/html; charset=UTF-8 //! note the content type
+    Content-Length: 376 //$ length now present
+    ETag: W/"178-OsCzVrvIeBl2Rz3NCoe67UslmKY"
+    Vary: Accept-Encoding //$ similar to last
+    Date: Thu, 18 Nov 2021 08:52:10 GMT
+    Connection: keep-alive
+    Keep-Alive: timeout=5
+    ```
++ I thoroughly tested this on Safari and could not recreate the bug which is yet another indication that it's Chrome's caching protocol that's responsible. I feel I'm closing in on this bug's radix. 
+    + Side note, when testing on Safari, I noticed that all of my navigation bar elements were mirrored. It's interested to see how different browser default arrangements/styles are. Overall, however, everything appeared to be working smoothly on there. 
++ I discovered an excellent article called [How to Solve Caching Conundrums](https://www.sitepoint.com/solve-caching-conundrums/) by Craig Buckler, outlining my exact situation and confirming a lot of the ideas I had arduously garnered over my time researching. He states the fix is the following:
+    ```
+    The fix: ensure your page and data URLs are never the
+    same. When navigating to http://myapp.com/list/?
+    search=bob&page=42, the Ajax call should use a
+    different URL: it can be as simple as http://myapp.com/
+    list/?search=bob&page=42&ajax=1. This ensures Chrome
+    can cache both the HTML and JSON requests separately,
+    but JSON is never presented, because the Ajax URL
+    never appears within the browser address bar.
+    ```
+    + This led to the recrudescence of the [404 Error on First Render](#404-Error-on-First-Render) I had quelled. It resulted in a 404 on the actual page when  navigating backwards, a step in the wrong direction for my situation it seems. 
+    + Albeit that fix did was not effective in my case, the article was invaluable for both confirming ideas I had developed and informing me more about the topic at hand.
+## Answer
++ After extensive research and testing, I found that I had to modify the way the Chrome browser cached by constructing a custom response in my backend:
+    ```py
+    """History Routes.
+
+    The method make_response allows for the decoration
+    of my response object. Here I use it to add the headers
+    I need.
+    """
+
+    from flask.helpers import make_response
+
+    response = make_response({ 'history': [ entry.to_dict() for entry in entries ] })
+    response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
+    return response
+    ```
+    + The wonderful aspect of this solution is that it doesn't force a reload when navigating between pages on the site, only external sources entering. So, for day-to-day actions, there will be no performance hit and as for users entering from an external origin, this could be seen as an extra layer of security for the site.
++ [How do we control web page caching, across all browsers?](https://stackoverflow.com/questions/49547/how-do-we-control-web-page-caching-across-all-browsers), [How to prevent cached response (flask server, using chrome)](https://stackoverflow.com/questions/47376744/how-to-prevent-cached-response-flask-server-using-chrome), [Disable cache on a specific page using Flask](https://stackoverflow.com/questions/28627324/disable-cache-on-a-specific-page-using-flask?lq=1), and [make_response](https://www.kite.com/python/docs/flask.make_response) were the final resources that allowed me to connect the dots and rectify this part of the bug. This gives a nice description of the differences between some of the header values [Why both no-cache and no-store should be used in HTTP response?](https://stackoverflow.com/questions/866822/why-both-no-cache-and-no-store-should-be-used-in-http-response).
++ The following error was persisting on my login page:
+    ```
+    Uncaught (in promise) SyntaxError: Unexpected token <
+    in JSON at position 0
+    ```
+    + I discovered the Chrome browser was refusing to drop the cache for that page and so I wrapped my async dispatched in a try/catch block to force a reload should any HTML make it into the response.
+        ```js
+         useEffect(() => {
+        (async () => {
+            try {
+                await dispatch(authenticateLogin());
+                await dispatch(authenticateSignup());
+                setLoaded(true);
+            } catch (err) {
+                window.location.reload();
+            }
+        })();
+        }, [dispatch]);
+        ```
+        + Note that this statement does not make the other facet of the solution superfluous. If one removed the headers from either backend route connected with these dispatches, only the JSON object `{"errors": ["Unauthorized"]}` is observable in the frontend.
+        + Fortunately, albeit wrapped in the try/catch statement for semantic reasons and more security, the `await dispatch(authenticateSignup());` is not invariably affected by the reload which has only been triggered thus far by the aforementioned syntax error. I confirmed this by placing an `alert()` in the catch block. 
+---
 # Search Page Permissions Bug
 ## Context
 + Refreshing my page while not logged in redirected me to my search page. That was expected, but I noticed that elements that were supposed to be conditionally rendered only when a user was logged in were appearing in my navigation bar. This was causing myriad undesirable behaviors. What was interesting was that this only occurred upon refresh, if I simply clicked the icons to direct myself there without reloading the DOM, everything would appear normally.
