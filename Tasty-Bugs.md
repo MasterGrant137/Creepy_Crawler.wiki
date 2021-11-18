@@ -166,7 +166,7 @@ TypeError: edit_user_profile() got an unexpected keyword argument 'settingID'
 ---
 # Handling Internal Server Errors
 ## Context
-+ I was getting "CSRF Token expired" after leaving my application open for the night then awaking and trying to submit a form. It was popping up as an alert which is how the errors that pass my first layer—pre-validation—get formatted. This was undesirable, but in order to do anything about it I'd have to see the error again. 
++ I was getting `CSRF Token expired` after leaving my application open for the night then awaking and trying to submit a form. It was popping up as an alert which is how the errors that pass my first layer—pre-validation—get formatted. This was undesirable, but in order to do anything about it I'd have to see the error again. 
 	+ So, I had to dig into how the token expiration was implemented in WTForms, and so I perused my .venv folder library and found the file responsible. I attempted to change "timedelta" to seconds in order to see it immediately; however, this was unsuccessful so I left it at minutes and changed the value to 1. This too was unsuccessful in triggering the error. 
 	+ I shut down my backend and my frontend and tried again, still wasn't triggered. I went into dev tools and attempted to change the expiration of the CSRF_TOKEN; however, a new one would just generate. 
 ## Answer
@@ -285,7 +285,7 @@ To fix the dependency tree, try following the steps below in the exact order:
 + How do I get ESlint to run in my chosen directory? 
     + I did `npm install —save-dev eslint` and `npx eslint —init`, then configured the *eslintrc.json* in my root but all I have are the warnings that come with the VSCode ESlint extension. The rules I set up in that *eslintrc.json* only work in my top-most directory, not my react-app.
 ## Answer
-+ I deleted all *package.json* files in my root (they had only been created in a previous unsuccessful attempt to get it to work in all directories and were unnecessary bloat), solely keeping the extension on my IDE (VSCode) and then I made a file in my `react-app` directory called `.eslintrc.json`. Next I placed the following code and the linter immediately picked it up and started abiding by the style guide I picked:
++ I deleted all *package.json* files in my root (they had only been created in a previous unsuccessful attempt to get it to work in all directories and were unnecessary bloat), solely keeping the extension on my IDE (VSCode) and then I made a file in my *react-app* directory called *.eslintrc.json*. Next I placed the following code and the linter immediately picked it up and started abiding by the style guide I picked:
   ```json
   {
     "extends": ["airbnb-base"]
