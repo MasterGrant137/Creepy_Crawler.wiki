@@ -1,4 +1,4 @@
-Browser Caching Bug
+# Browser Caching Bug
 ## Question
 + When I’m on my site and then navigate to another page off my site and then click the back arrow to access my site again, only JSON is returned, I have to refresh just to see the page again. Any idea how to address this?
 
