@@ -1,14 +1,21 @@
 # Search Page Permissions Bug
 ## Context
 + Refreshing my page while not logged in redirected me to my search page. That was expected, but I noticed that elements that were supposed to be conditionally rendered only when a user was logged in were appearing in my navigation bar. This was causing myriad undesirable behaviors. What was interesting was that this only occurred upon refresh, if I simply clicked the icons to direct myself there without reloading the DOM, everything would appear normally.
-+ I discovered the backend was returning an object with the error message `Unauthorized` in an array. This was being registered as a truthy value by my frontend and thus causing my navigation bar to display elements the user did not have the permission to see. I thought that changing the return value to `None` would rectify this bug; however, this triggered another bug:
++ I discovered the backend was returning `{'errors': ['Unauthorized']}`. This was being registered as a truthy value by my frontend and thus causing my navigation bar to display elements the user did not have the permission to see. I thought that changing the return value to `None` would rectify this bug; however, this triggered another bug:
     ```shell
         raise TypeError(
     TypeError: The view function for 'auth.authenticateSignup' did not return a valid response. 
     The function either returned None or ended without a return statement.
     ```
++ Since I had to return a truthy value but also had to indicate to my frontend if the user had the proper permissions, I changed my code back to the previously returned object. I then changed all the frontend code relying on the presence of a user to check for `!user.errors` instead of `user`. This was partially effective but then I started getting `Cannot read property of null` errors in my frontend.
 ## Answer
-
++ I conditionally assigned a boolean to a variable based on whether the conditions were met to be considered a user (i.e., user object present and no errors coming from the backend).
+   ```
+    let isUser;
+    if (user && !user.errors) isUser = true;
+    else isUser = false;
+   ```
+   + I used this anywhere frontend user verification was needed and it was completely effective. 
 ---
 # Time Toggle Trouble
 ## Question
