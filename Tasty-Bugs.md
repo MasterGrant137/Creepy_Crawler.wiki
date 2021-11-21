@@ -307,10 +307,12 @@ TypeError: edit_user_profile() got an unexpected keyword argument 'settingID'
 + I was getting `CSRF Token expired` after leaving my application open for the night then awaking and trying to submit a form. It was popping up as an alert which is how the errors that pass my first layer—pre-validation—get formatted. This was undesirable, but in order to do anything about it I'd have to see the error again. 
 	+ So, I had to dig into how the token expiration was implemented in WTForms, and so I perused my .venv folder library and found the file responsible. I attempted to change "timedelta" to seconds in order to see it immediately; however, this was unsuccessful so I left it at minutes and changed the value to 1. This too was unsuccessful in triggering the error. 
 	+ I shut down my backend and my frontend and tried again, still wasn't triggered. I went into dev tools and attempted to change the expiration of the CSRF_TOKEN; however, a new one would just generate. 
-## Answer
+## First Fix
 + For time efficiency purposes, I did what I’ve done in other scenarios where testing a case-specific invalid value was not viable for a given validation: I plugged in an expression that would resolve to a falsy value like "1 = 2" in my backend routes and changed the status code for the error to 500.
 	+ That way I could emulate what the response would be if the frontend received a 500 status code error. I then wrote conditions to outfit all my frontend routes to catch such an error, refreshing the DOM if a backend server error were to arise instead of delivering them a message to do it themselves or doing nothing at all.
 	+ The only thing I have to watch out for is the fact that this can mask errors that occur if one isn’t aware of or forgets this auto refresh. I’ve observed several internal server errors that would have escaped my attention had I not been vigilant. Notwithstanding, it seems to be a sound fallback for the client. This is natural, so often in the process of protecting the client or program, obstacles present themselves for testing or bug hunting. HTML pre-validations attributes are an example. One has to comment them out just to test one’s backend forms. So, as with any codebase, one should be wary and willing to circumvent protective code for testing.
+## Answer
++ I later discovered, when working on my crawler, that the CSRF token was actually a 400 error with the exact message being `The CSRF token has expired.`. I left the previous code, which had become a nice fallback for 500 errors that might sneak into the client's view; however, I added a condition before my alerts to reload if `data.errors === 'The CSRF token has expired.'`
 ---
 # Object Not Iterable in Flask Form
 ## Error
