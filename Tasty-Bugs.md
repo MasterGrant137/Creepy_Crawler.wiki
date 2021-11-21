@@ -312,7 +312,7 @@ TypeError: edit_user_profile() got an unexpected keyword argument 'settingID'
 	+ That way I could emulate what the response would be if the frontend received a 500 status code error. I then wrote conditions to outfit all my frontend routes to catch such an error, refreshing the DOM if a backend server error were to arise instead of delivering them a message to do it themselves or doing nothing at all.
 	+ The only thing I have to watch out for is the fact that this can mask errors that occur if one isn’t aware of or forgets this auto refresh. I’ve observed several internal server errors that would have escaped my attention had I not been vigilant. Notwithstanding, it seems to be a sound fallback for the client. This is natural, so often in the process of protecting the client or program, obstacles present themselves for testing or bug hunting. HTML pre-validations attributes are an example. One has to comment them out just to test one’s backend forms. So, as with any codebase, one should be wary and willing to circumvent protective code for testing.
 ## Answer
-+ I later discovered, when working on my crawler, that the CSRF token was actually a 400 error with the exact message being `The CSRF token has expired.`. I left the previous code, which had become a nice fallback for 500 errors that might sneak into the client's view; however, I added a condition before my alerts to reload if `data.errors === 'The CSRF token has expired.'`
++ I later discovered, when working on my crawler, that the CSRF token was actually a 400 error with the exact message being `The CSRF token has expired.`. I left the previous code, which had become a nice fallback for 500 errors that might sneak into the client's view; however, I added a condition before my alerts to reload if `data.errors[0] === 'The CSRF token has expired.'` Note that I had to key into the data being retrieved since it is an array.
 ---
 # Object Not Iterable in Flask Form
 ## Error
@@ -398,7 +398,7 @@ if c not in d:
 ---
 # JavaScript Global Flag Regex Bug
 ## Context
-+ Not only does the JavaScript g flag not stop at the first match within a given string, it is will match over subsequent calls. 
++ Not only does the JavaScript g flag not stop at the first match within a given string, it will match over subsequent calls. 
 ## Answer
 + To solve the bug I encountered, I stripped down my surrounding code. This allowed me to isolate and eliminate the behavior. I had multiple test methods being called for debugging purposes but they were ironically perpetuating the bug by summoning the g flag before it was intended. I removed the extra methods along with any unnecessary g flags. This is the behavior reduced to its most bare components:
     ```js
