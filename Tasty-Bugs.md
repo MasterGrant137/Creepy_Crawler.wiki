@@ -419,6 +419,17 @@ To fix the dependency tree, try following the steps below in the exact order:
   3. Remove "eslint" from dependencies and/or devDependencies in the package.json file in your project folder.
   4. Run npm install or yarn, depending on the package manager you use.
 ```
+## Tips
++ Sometimes discrepencies between the Heroku database and your local database (for which your local environment is outfitted) can cause issues. 
+    + Using `Heroku logs` can assist in diagnosing what the error's cause. Here's how to assure Heroku's database is up-to-date.
+        ```shell
+        heroku run -a creepy-crawler-1 flask seed undo
+        heroku run -a creepy-crawler-1 flask db migrate
+        heroku run -a creepy-crawler-1 flask db upgrade
+        heroku run -a creepy-crawler-1 flask seed all
+        ```
+    + Dissonance between Redux routes and backend routes can also cause issues, such as data not displaying on the deployed frontend albeit some of the site may be visible and even functional. I've observed that trailing slash differences can be a cause of this and can be a false negative on localhost.
+    + You may also run into obstacles if you don't have the repository key and YAML code block in GitHub actions (if you're using that for auto deployment).
 ---
 # Getting ESLint to Work
 ## Question
@@ -628,25 +639,6 @@ Here are relevant snippets from my database tables:
     + or can't post
 + visit needs to allow null
     + or can't post
----
-# Heroku Auto Deploy Bug
-
-## Error and Solution
-
-I migrated my db to Heroku again and got GitHub actions in order:
-
-```shell
-heroku run -a creepy-crawler-1 flask seed undo
-heroku run -a creepy-crawler-1 flask db migrate
-heroku run -a creepy-crawler-1 flask db upgrade
-heroku run -a creepy-crawler-1 flask seed all
-```
-
-```
-GitHub Actions
-	- Repo key
-	- Block of code for yml
-```
 ---
 # AWS Integration Bug
 ## Questions and Answers
