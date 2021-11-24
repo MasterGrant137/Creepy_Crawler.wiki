@@ -96,7 +96,7 @@
     ```
     + This led to the recrudescence of the [404 Error on First Render](#404-Error-on-First-Render) I had quelled. It resulted in a 404 on the actual page when  navigating backwards, a step in the wrong direction for my situation it seems. 
     + Albeit that fix did was not effective in my case, the article was invaluable for both confirming ideas I had developed and informing me more about the topic at hand.
-## Answer
+## First Fix
 + After extensive research and testing, I found that I had to modify the way the Chrome browser cached by constructing a custom response in my backend:
     ```py
     """History Routes.
@@ -134,7 +134,25 @@
         }, [dispatch]);
         ```
         + Note that this statement does not make the other facet of the solution superfluous. If one removed the headers from either backend route connected with these dispatches, only the JSON object `{"errors": ["Unauthorized"]}` is observable in the frontend.
-        + Fortunately, albeit wrapped in the try/catch statement for semantic reasons and more security, the `await dispatch(authenticateSignup());` is not invariably affected by the reload which has only been triggered thus far by the aforementioned syntax error. I confirmed this by placing an `alert()` in the catch block. 
+        + Fortunately, albeit wrapped in the try/catch statement for semantic reasons and more security, the `await dispatch(authenticateSignup());` is not invariably affected by the reload which has only been triggered thus far by the aforementioned syntax error. I confirmed this by placing an `alert()` in the catch block.
++ I later discovered that the bug persisted on the deployed site and that it had grown in scope, now affecting all page refreshes. 
+## Answer
++ It turned out that this error was connected with the [404 Error on First Render](#404-Error-on-First-Render). The frontend (App.js) routes and the backend (Flask) routes should not be congruent. This leads the browser to serve the wrong type of data when reaching that URL. So, I left my backend routes with /api and removed that from my frontend routes, here's an example:
+    ```shell
+    <!-- Redux Frontend Route -->
+    '/api/search/results/'
+
+    <!-- Flask Backend Route -->
+    '/api/search/results/'
+
+    <!-- App.js Frontend Route -->
+    '/search/results/'
+    ```
++ As for the 404 that was raised in the console upon first render of each page alongside the 404 that was raised in the view when navigating to an external page and back to my site, none of that is present on the deployed site. So, localhost was giving me a false positive.
++ Since the first fix had patched the bug locally, every test had to be pushed up to GitHub Actions and then observed on Heroku which significantly increased the amount of time it took to address the bug. 
+    + I would scour its network tab and compare it to other projects, trying to find what could be going awry.
+    + I reached out to others and that's when it was suggested that I return to my previous route arrangement. A resource shared to me which detailed a situation to mine ([React - Page doesn't display when using the browser back button](https://stackoverflow.com/questions/56008265/react-page-doesnt-display-when-using-the-browser-back-button)) also suggested that the issue may be arising from route congruence.
+    + I changed the routes and upon testing it again, I discovered that this bug didn't manifest in either the console or the view on the deployed site.
 ---
 # Search Page Permissions Bug
 ## Context
@@ -298,9 +316,11 @@ TypeError: edit_user_profile() got an unexpected keyword argument 'settingID'
 127.0.0.1 - - [09/Nov/2021 14:59:28] "GET /creepycrawler/settings/ HTTP/1.1" 200 -
 127.0.0.1 - - [09/Nov/2021 14:59:45] "GET /settings HTTP/1.1" 404 -
 ```
-## Solution
+## First Fix
 + This problem arose out of dissonance between the loaded assets from my Flask backend and my App.js routes. Everything would load, and the site would be fully functionally; however, the error would persist on the first render of each page except root. I changed my frontend routes to reflect my backend routes and the issue was rectified. This meant changing the route in App.js from */settings* to */creepycrawler/settings/* and then changing any reference to it, such as nav bar button to the same route.
 + After addressing this, I would get an authorization error in the console when accessing login and signup which could not be amended by simply making the Flask routes outfitted for both `GET` and `POST` requests. I discovered that I had an auth route in my backend for both my login and signup authorization which needed to be split up into a route for either (in my backend auth routes and my frontend session store).
+## Solution
++ 
 ---
 # Handling Internal Server Errors
 ## Context
@@ -419,7 +439,7 @@ To fix the dependency tree, try following the steps below in the exact order:
   3. Remove "eslint" from dependencies and/or devDependencies in the package.json file in your project folder.
   4. Run npm install or yarn, depending on the package manager you use.
 ```
-## Tips
+## Useful Tips
 + Sometimes discrepencies between the Heroku database and your local database (for which your local environment is outfitted) can cause issues. 
     + Using `Heroku logs` can assist in diagnosing what the error's cause. Here's how to assure Heroku's database is up-to-date.
         ```shell
@@ -632,7 +652,8 @@ Here are relevant snippets from my database tables:
     + or can't post
 + trailing slash in store request
     + prevented need to use `strict_slashes=False`
-      to address Flask trailing comma error
+      to address Flask trailing slash error
+    + note that trailing slashes are used for signifying groups of data, whether referencing a directory in a file structure or a collection hit by a route, a trailing slash is the semantic way to go
 + keys dispatched in search page must match backend route and form keys
     + or can't post
 + headers in post
