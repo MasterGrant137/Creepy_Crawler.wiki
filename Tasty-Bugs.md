@@ -148,7 +148,7 @@
     <!-- App.js Frontend Route -->
     '/search/results/'
     ```
-+ As for the 404 that was raised in the console upon first render of each page alongside the 404 that was raised in the view when navigating to an external page and back to my site, none of that is present on the deployed site. So, localhost was giving me a false positive.
++ As for the 404 that was raised in the console upon first render of each page alongside the 404 that was raised on the page when navigating to an external page and back to my site, none of that is present on the deployed site. So, localhost was giving me a false positive.
 + Since the first fix had patched the bug locally, every test had to be pushed up to GitHub Actions and then observed on Heroku which significantly increased the amount of time it took to address the bug. 
     + I would scour its network tab and compare it to other projects, trying to find what could be going awry.
     + I reached out to others and that's when it was suggested that I return to my previous route arrangement. A resource shared to me which detailed a situation to mine ([React - Page doesn't display when using the browser back button](https://stackoverflow.com/questions/56008265/react-page-doesnt-display-when-using-the-browser-back-button)) also suggested that the issue may be arising from route congruence.
@@ -317,10 +317,10 @@ TypeError: edit_user_profile() got an unexpected keyword argument 'settingID'
 127.0.0.1 - - [09/Nov/2021 14:59:45] "GET /settings HTTP/1.1" 404 -
 ```
 ## First Fix
-+ This problem arose out of dissonance between the loaded assets from my Flask backend and my App.js routes. Everything would load, and the site would be fully functionally; however, the error would persist on the first render of each page except root. I changed my frontend routes to reflect my backend routes and the issue was rectified. This meant changing the route in App.js from */settings* to */creepycrawler/settings/* and then changing any reference to it, such as nav bar button to the same route.
++ This problem arose out of dissonance between the loaded assets from my Flask backend and my App.js routes. Everything would load, and the site would be fully functionally; however, the error would persist on the first render of each page except root and if I followed a link to an external URL and navigated back to my site with the history back arrow, it would raise a 404 error on the page. I changed my frontend routes to reflect my backend routes and the issue was rectified. This meant changing the route in App.js from */settings* to */api/settings/* and then changing any reference to it, such as nav bar button to the same route.
 + After addressing this, I would get an authorization error in the console when accessing login and signup which could not be amended by simply making the Flask routes outfitted for both `GET` and `POST` requests. I discovered that I had an auth route in my backend for both my login and signup authorization which needed to be split up into a route for either (in my backend auth routes and my frontend session store).
 ## Solution
-+ 
++ This was a false positive, the error does not appear on the deployed site. Changing the App.js and Flask routes to be the same results in the undesirable behaviors outlined in the [Browser Caching Bug](#Browser-Caching-Bug).
 ---
 # Handling Internal Server Errors
 ## Context
@@ -676,7 +676,7 @@ for (let key of formData.values()) {
 **Q2**
 + My request is dying between my frontend and backend. How do I rectify the following errors, the latter which shuts down my entire frontend server?
 ```shell
-Could not proxy request /creepycrawler/users/2 from localhost:3000 to http://localhost:5000
+Could not proxy request /api/users/2 from localhost:3000 to http://localhost:5000
 
 Error [ERR_STREAM_WRITE_AFTER_END]: write after end 
 ```
