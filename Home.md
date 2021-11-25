@@ -41,6 +41,12 @@
       user_id: 1,
       visit: null
     },
+  searchResults: {
+    '0': [
+      'https://www.bbc.co.uk',
+      'The iconic movie quotes everybody gets wrong'
+    ],
+  },
   settings: {
     '1': {
       accent_1: '#d8c3a5',
