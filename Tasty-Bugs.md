@@ -1,3 +1,21 @@
+# Favicon Only Present on Homepage
+## Question
++ The only page that shows my favicon on the initial DOM load is my homepage. Every other page only shows it once a user has navigated to the homepage first. How can this be rectified?
+## Answer
++ Consider eliminating this line in *public/index.html*:
+    ```html
+    <link rel='icon' type='image/png' href='./favicon.ico'>
+    ```
+  which throws off the data being served in *app/\_\_init\_\_.py*:
+    ```py
+    @app.route('/', defaults={'path': ''})
+    @app.route('/<path:path>')
+    def react_root(path):
+        if path == 'favicon.ico':
+            return app.send_static_file('favicon.ico')
+        return app.send_static_file('index.html')
+    ```
+---
 # Browser Caching Bug
 ## Question
 + When I’m on my site and then navigate to another page off my site and then click the back arrow to access my site again, only JSON is returned, I have to refresh just to see the page again. Any idea how to address this?
