@@ -467,7 +467,29 @@ To fix the dependency tree, try following the steps below in the exact order:
         heroku run -a creepy-crawler-1 flask seed all
         ```
     + Dissonance between Redux routes and backend routes can also cause issues, such as data not displaying on the deployed frontend albeit some of the site may be visible and even functional. I've observed that trailing slash differences can be a cause of this and can be a false negative on localhost.
-    + You may also run into obstacles if you don't have the repository key and YAML code block in GitHub actions (if you're using that for auto deployment).
+    + For GitHub action's auto deployment, you may run into obstacles if you don't have the HEROKU_API_KEY in your repository's *Secrets* section or if you're missing the YAML code block.
+        + to generate a HEROKU_API_KEY, copy the token after entering `heroku authorizations:create` into the terminal
+        + this is the YAML code block once you choose the option to *set up a workflow yourself*:
+            ```
+            name: Python application
+            on:
+            push:
+                branches:
+                - main
+            jobs:
+            build:
+                runs-on: ubuntu-latest
+                env:
+                HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
+                steps:
+                - uses: actions/checkout@v2
+                - name: Login to Heroku Container registry
+                run: heroku container:login
+                - name: Build and push
+                run: heroku container:push -a creepy-crawler-1 web
+                - name: Release
+                run: heroku container:release -a creepy-crawler-1 web
+            ```
 ---
 # Getting ESLint to Work
 ## Question
