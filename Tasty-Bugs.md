@@ -1,3 +1,56 @@
+# Scrapy Settings Bug
+## Question
++ `print(get_project_settings().attributes)` in *app/api/routes/search_routes.py* prints a settings object with default keys and values.
+    + No matter how I alter the *settings.py* file (with a path of *app/crawler/spider_lair/settings.py*), the changes are not reflected in the aforementioned print statement.
+    + The Scrapy spider also reflects no changes in the *settings.py* file.
++ Initially, I was only concerned with a particular setting, the spider's timeout. I came up with an interesting attempt at a workaround:
+    ```py
+    """Spider timeout.
+    
+    Start time is taken from spider's stats. Though it's congruent
+    with UTC, it's naive and thus must be localized. Current time is
+    set to UTC ab ovo. With two aware datetime objects and identical
+    timezones, the difference in seconds can accurately be found.
+    """
+    
+    from datetime import datetime, timezone
+    import pytz
+
+    # class' try block begins
+    start_time = pytz.timezone('UTC').localize(self.crawler.stats.get_value('start_time'))
+    current_time = datetime.now(timezone.utc)
+    diff_in_sec = (current_time - start_time).total_seconds()
+
+    if diff_in_sec >= 10: raise CloseSpider(reason='timeout')
+    # class' try block ends
+    ```
+    + One large issue with this, however, is that the if block raises an exception which triggers my except block and loses the spider's yield. So, albeit the time logic works, the exception, lack of DRYness, and the later discovery of the more deep seated issue, all rendered this workaround unacceptable.
++ A workaround that was successful in targeting particular settings but fell short of addressing the underlying problem was the following:
+    ```py
+    custom_settings = {
+        'CLOSESPIDER_TIMEOUT': 10
+    }
+    ```
+    + I declared this as an attribute of the class, and it successfully stopped my spider after ten seconds with no additional code needed to bring this about.
+## Answer
++ Research informed me that CrawlRunner had to be explicitly passed Scrapy settings. I tried several ways of passing the *settings.py* file in *app/crawler/spider_lair* but was unsuccessful in getting the crawler to register anything else other than the default settings.
+    + Since I was running my crawler programmatically from another directory, I thought perhaps it could be related to where my module paths were pointing. I altered them at *app/crawler/spider_lair/settings.py* and *app/crawler/scrapy.cfg*, to no avail.
+    + I finally decided to make a *settings.json* file in *app/api/routes*. Inside, I placed all the default settings that I changed and then updated the Scrapy settings in *app/api/routes/search_routes.py* and passed it to CrawlerRunner:
+        ```py
+        import json
+
+        settings = get_project_settings()
+        settings_dict = json.load(open('app/api/routes/settings.json'))
+        settings.update(settings_dict)
+        crawl_runner = CrawlerRunner(settings)
+        ```
+    + Initially I hit `ModuleNotFoundError: No module named 'spider_lair'` which I rectified by removing the following from the JSON file:
+        ```json
+        "SPIDER_MODULES": ["spider_lair.spiders"],
+        "NEWSPIDER_MODULE": "spider_lair.spiders",
+        ```
++ This was completely successful, and it opens several opportunities for ephemeral setting manipulation by the client (if it can be read, it can be written to).
+---
 # Favicon Only Present on Homepage
 ## Question
 + The only page that shows my favicon on the initial DOM load is my homepage. Every other page only shows it once a user has navigated to the homepage first. How can this be rectified?
