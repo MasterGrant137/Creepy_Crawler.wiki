@@ -25,13 +25,14 @@
     # class' try block ends
     ```
     + One large issue with this, however, is that the if block raises an exception which triggers my except block and loses the spider's yield. So, albeit the time logic works, the exception, lack of DRYness, and the later discovery of the more deep seated issue, all rendered this workaround unacceptable.
-+ A workaround that was successful in targeting particular settings but fell short of addressing the underlying problem was the following:
+## First Fix
++ A workaround that was successful in targeting particular settings but fell short of cleanly addressing the underlying problem was the following:
     ```py
     custom_settings = {
         'CLOSESPIDER_TIMEOUT': 10
     }
     ```
-    + I declared this as an attribute of the class, and it successfully stopped my spider after ten seconds with no additional code needed to bring this about.
+    + I declared this as an attribute of the class, and it successfully stopped my spider after ten seconds with no additional code needed to bring this about. For this to completely address the issue, however, would mean placing every altered setting into this dictionary and placing that attribute in every spider that was created.
 ## Answer
 + Research informed me that CrawlRunner had to be explicitly passed Scrapy settings. I tried several ways of passing the *settings.py* file in *app/crawler/spider_lair* but was unsuccessful in getting the crawler to register anything else other than the default settings.
     + Since I was running my crawler programmatically from another directory, I thought perhaps it could be related to where my module paths were pointing. I altered them at *app/crawler/spider_lair/settings.py* and *app/crawler/scrapy.cfg*, to no avail.
