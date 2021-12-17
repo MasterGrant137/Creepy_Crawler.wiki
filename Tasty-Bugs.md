@@ -52,7 +52,7 @@
         ```
 + This was completely successful, and it opens several opportunities for ephemeral setting manipulation by the client (if it can be read, it can be written to).
 ---
-# Favicon Only Present on Homepage
+# Finding the Favicon
 ## Question
 + The only page that shows my favicon on the initial DOM load is my homepage. Every other page only shows it once a user has navigated to the homepage first. How can this be rectified?
 ## Answer
