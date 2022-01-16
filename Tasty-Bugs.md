@@ -548,7 +548,7 @@ To fix the dependency tree, try following the steps below in the exact order:
 # Getting ESLint to Work
 ## Question
 + How do I get ESlint to run in my chosen directory? 
-    + I did `npm install —save-dev eslint` and `npx eslint —init`, then configured the *eslintrc.json* in my root but all I have are the warnings that come with the VSCode ESlint extension. The rules I set up in that *eslintrc.json* only work in my top-most directory, not my react-app.
+    + I did `npm install --save-dev eslint` and `npx eslint --init`, then configured the *eslintrc.json* in my root but all I have are the warnings that come with the VSCode ESlint extension. The rules I set up in that *eslintrc.json* only work in my top-most directory, not my react-app.
 ## Answer
 + I deleted all *package.json* files in my root (they had only been created in a previous unsuccessful attempt to get it to work in all directories and were unnecessary bloat), solely keeping the extension on my IDE (VSCode) and then I made a file in my *react-app* directory called *.eslintrc.json*. Next I placed the following code and the linter immediately picked it up and started abiding by the style guide I picked:
   ```json
