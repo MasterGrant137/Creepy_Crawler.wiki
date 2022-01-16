@@ -556,6 +556,7 @@ To fix the dependency tree, try following the steps below in the exact order:
     "extends": ["airbnb-base"]
   }
   ```
++ One must assure that the install commands are run on the first level of the react-app (backend) directory.
 ---
 # History Order Bug
 
