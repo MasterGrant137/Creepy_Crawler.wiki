@@ -556,7 +556,9 @@ To fix the dependency tree, try following the steps below in the exact order:
     "extends": ["airbnb-base"]
   }
   ```
-+ One must assure that the install commands are run on the first level of the react-app (backend) directory.
++ One must assure that the install commands are run on the first level of the react-app (frontend) directory.
++ `npx install-peerdeps --dev eslint-config-airbnb` will solve the error that states airbnb-base can't be extended to.
++ Deleting `"parser": "babel-eslint",` from the *.eslintrc.json* file will solve the error that mentions babel-eslint-parser.
 ---
 # History Order Bug
 
