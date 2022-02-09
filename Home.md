@@ -3,19 +3,25 @@
 
 ---
 # React Data Flow
-+ **Backend** `database`
-    + Flask route returns response from database
-+ ↑↓ 
-    + *WTForms intercepts and validates request for backend routes*
-+ ↑
-    + Redux store thunk requests from database
-+ **Middle Tier** `middleware`
-    + Redux store thunk → action creator → reducer → Redux store
-+ ↓ 
-    + *React hook useSelector() pulls data from Redux store for view code*
-+ ↓↑
-    + input → event handler → Redux store thunk
-+ **Frontend** `view`
+
+**Backend** `database`
+```
+Flask route returns response from database
+  ↑↓ 
+      *WTForms intercepts and validates request for backend routes*
+  ↑
+Redux store thunk requests from database
+```
+**Middle Tier** `middleware`
+```
+Redux store thunk → action creator → reducer → Redux store
+  ↓ 
+      *React hook useSelector() pulls data from Redux store for view code*
+  ↓↑
+input → event handler → Redux store thunk
+```
+**Frontend** `view`
+
 ---
 # Redux State Shape
 ```
