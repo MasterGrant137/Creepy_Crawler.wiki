@@ -337,7 +337,7 @@
 + It may initially seem excessive but it was super intuitive how it all came together. I had previously spend a tremendous amount of time trying to get the absolutely positioned elements to be completely dynamic and as soon as I switched my plan and used the grid-flex-flex strategy, my inputs were positioned correctly in minutes.
     ![planning_3](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/create_theme_planning_images/planning_3.jpeg)
 ---
-# Mixing Data with Form Data
+# Mixing Data With Form Data
 ## Questions and Answers
 **E1**
 ```shell
