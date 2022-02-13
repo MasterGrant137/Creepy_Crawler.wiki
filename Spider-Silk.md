@@ -20,7 +20,7 @@
         ```
         + I was receiving a *420 Enhance Your Calm* response, a nonstandard status code originating from Twitter, returned when the client is rate limited. 
         + This, comically, conveyed to me that they weren't open to my crawler using their resources. I moved on to other libraries out of respect for the site admins and to avoid expending additional time addressing manufactured obstacles.
-    + The answer as to why I couldn't access the Wiley Library was not as, initially, forthcoming. My shell was showing successful fetches of both the main domain and subdomain:
+    + The answer as to why I couldn't access the Wiley Library was not as, initially, forthcoming. My shell was showing successful fetches for both the root and subdirectories:
         ```shell
         >>> fetch('https://onlinelibrary.wiley.com/')
         2022-02-09 10:16:32 [scrapy.downloadermiddlewares.redirect] DEBUG: Redirecting (302) to <GET https://onlinelibrary.wiley.com/?cookieSet=1> from <GET https://onlinelibrary.wiley.com/>
@@ -47,7 +47,7 @@
     + I started looking at robots.txt documents ab ovo which saved me a lot of time. I uncovered a pattern that many resource repositories had of disallowing crawling. This was present across the board, from county libraries to universities.
     + Eventually, I discovered one library that was open to being crawled. This would be my gateway to the deep web, I could almost taste the data. Still, I needed to familiarize myself with outfitting my spiders with *POST* capabilities through Scrapy. I started by grounding myself in the following concepts:
         + *GET* and *POST* requests are the two ways with which search forms can be interacted.
-        + The former requires string interpolation to hit different subdomains based on the raw query received from the frontend, here's a conceptual outline:
+        + The former requires string interpolation to hit different subdirectories based on the raw query received from the frontend, here's a conceptual outline:
             ```py
             url = 'https://example.com/resources/search?'
             raw_query = 'dogs'
