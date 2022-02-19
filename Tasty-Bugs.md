@@ -761,7 +761,7 @@ Here are relevant snippets from my database tables:
 # AWS Integration Bug
 ## Questions and Answers
 **Q1**
-+ Logging formData directly prints an empty object. How do I check if I appended to formData correctly if it's not serializable?
++ Logging formData directly prints an empty object. How do I check if I appended to formData correctly?
 
 **A1**
 ```js
