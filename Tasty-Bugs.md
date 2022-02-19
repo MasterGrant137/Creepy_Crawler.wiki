@@ -765,9 +765,8 @@ Here are relevant snippets from my database tables:
 
 **A1**
 ```js
-for (let key of formData.values()) {
-    console.log(key);
-}
+const formData = new FormData();
+Object.fromEntries(formData.entries());
 ```
 
 **Q2**
