@@ -1,3 +1,33 @@
+# Checkbox Blackhole
+## Issue
++ I have a checkbox within a disabled fieldset. Like other elements in the fieldset, the checkbox input inherits the disabled attribute from the disabled parent.
++ My goal was to have the *not-allowed* cursor appear any time the user clicked a disabled element. The following code was sufficient for all inputs except the checkbox:
+  ```css
+  *:disabled:active { 
+    cursor: not-allowed;
+  }
+  ```
++ After extensive trial and error and some research, I discovered that several click events and the `:active` CSS psuedo-class did not register for a disabled checkbox. I finally came to the conclusion that I would need an alternative to the `onClick`, `onMouseDown`, and `onMouseUp` events.
++ I tried wrapping the checkbox in a div but only the edges of the element would be triggered with any of the aforementioned techniques. Hence why I regarded the checkbox as a blackhole since it seemed to sit on top of its wrapper and reject any click events.
++ I knew that it still register client actions, however, since `:hover` and `onMouseOver` worked so I kept searching to find some means of emulating the `:active` pseudo-class.
+## Resolution
++ I discovered the `onPointerDown` and `onPointerUp` events which had functionality mirroring `onMouseDown` and `onMouseUp`. The following code enabled me to capture and utilize the client's click in its entirety:
+  ```css
+  .not-allowed, *:disabled:active { 
+    cursor: not-allowed;
+  }
+  ```
+  ```js
+  const [clicked, setClicked] = useState(false);
+  ...
+  <input
+    ...
+    onPointerDown={() => setClicked(setting.id)}
+    onPointerUp={() => setClicked(false)}
+    style={{ cursor: setting.id === clicked ? 'not-allowed' : '' }}
+  />
+  ```
+---
 # Scrapy Settings Bug
 ## Question
 + `print(get_project_settings().attributes)` in *app/api/routes/search_routes.py* prints a settings object with default keys and values.
