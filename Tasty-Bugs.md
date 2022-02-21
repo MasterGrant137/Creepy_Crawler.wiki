@@ -715,11 +715,10 @@ export const historyReducer = (state = initialState, action) => {
 # Backend History Entry
 **Error Type:** Semantic
 
-**Top-Level Description**: My search is not being logged to my database's history table.
+## Issue
+My search is not being logged to my database's history table.
 
-+ [Bug Manifestation](#bug-manifestation)
-+ [Possible Bug Origin](#possible-bug-origin)
-
+## Context
 **Frontend**
 
 The entry is made
@@ -750,7 +749,7 @@ By this point, I'm receiving all the values I expect. Initially, I faced an issu
 
 **Backend**
 
-## Bug Manifestation
+**Bug Manifestation**
 This route is hit:
 
 *backend_history_routes*
@@ -764,7 +763,7 @@ The print statement doesn't make it inside of the conditional, as evinced in my 
 ![backend_terminal](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_entry_bug_images/backend_terminal.png)
 This makes me think that the form may not be validating as expected.
 
-## Possible Bug Origin
+**Possible Bug Origin**
 The route summons the following form:
 
 *backend_search_form*
