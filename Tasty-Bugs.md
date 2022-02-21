@@ -1,4 +1,4 @@
-# Checkbox Blackhole
+# Checkbox Black Hole
 ## Issue
 + I have a checkbox within a disabled fieldset. Like other elements in the fieldset, the checkbox input inherits the disabled attribute from the disabled parent.
 + My goal was to have the *not-allowed* cursor appear any time the user clicked a disabled element. The following code was sufficient for all inputs except the checkbox:
@@ -8,7 +8,7 @@
   }
   ```
 + After extensive trial and error and some research, I discovered that several click events and the `:active` CSS psuedo-class did not register for a disabled checkbox. I finally came to the conclusion that I would need an alternative to the `onClick`, `onMouseDown`, and `onMouseUp` events.
-+ I tried wrapping the checkbox in a div but only the edges of the element would be triggered with any of the aforementioned techniques. Hence why I regarded the checkbox as a blackhole since it seemed to sit on top of its wrapper and reject any click events.
++ I tried wrapping the checkbox in a div but only the edges of the element would be triggered with any of the aforementioned techniques. Hence why I regarded the checkbox as a black hole since it seemed to sit on top of its wrapper and reject any click events.
 + I knew that it still register client actions, however, since `:hover` and `onMouseOver` worked so I kept searching to find some means of emulating the `:active` pseudo-class.
 ## Resolution
 + I discovered the `onPointerDown` and `onPointerUp` events which had functionality mirroring `onMouseDown` and `onMouseUp`. The following code enabled me to capture and utilize the client's click in its entirety:
@@ -28,8 +28,8 @@
   />
   ```
 ---
-# Scrapy Settings Bug
-## Question
+# Scrapy Spider Settings
+## Issue
 + `print(get_project_settings().attributes)` in *app/api/routes/search_routes.py* prints a settings object with default keys and values.
     + No matter how I alter the *settings.py* file (with a path of *app/crawler/spider_lair/settings.py*), the changes are not reflected in the aforementioned print statement.
     + The Scrapy spider also reflects no changes in the *settings.py* file.
@@ -63,7 +63,7 @@
     }
     ```
     + I declared this as an attribute of the class, and it successfully stopped my spider after ten seconds with no additional code needed to bring this about. For this to completely address the issue, however, would mean placing every altered setting into this dictionary and placing that attribute in every spider that was created.
-## Answer
+## Resolution
 + Research informed me that CrawlRunner had to be explicitly passed Scrapy settings. I tried several ways of passing the *settings.py* file in *app/crawler/spider_lair* but was unsuccessful in getting the crawler to register anything else other than the default settings.
     + Since I was running my crawler programmatically from another directory, I thought perhaps it could be related to where my module paths were pointing. I altered them at *app/crawler/spider_lair/settings.py* and *app/crawler/scrapy.cfg*, to no avail.
     + I finally decided to make a *settings.json* file in *app/api/routes*. Inside, I placed all the default settings that I changed and then updated the Scrapy settings in *app/api/routes/search_routes.py* and passed it to CrawlerRunner:
@@ -83,9 +83,9 @@
 + This was completely successful, and it opens several opportunities for ephemeral setting manipulation by the client (if it can be read, it can be written to).
 ---
 # Finding the Favicon
-## Question
+## Issue
 + The only page that shows my favicon on the initial DOM load is my homepage. Every other page only shows it once a user has navigated to the homepage first. How can this be rectified?
-## Answer
+## Resolution
 + Consider eliminating this line in *public/index.html*:
     ```html
     <link rel='icon' type='image/png' href='./favicon.ico'>
@@ -100,11 +100,11 @@
         return app.send_static_file('index.html')
     ```
 ---
-# Browser Caching Bug
-## Question
+# Browser Caching
+## Issue
 + When I’m on my site and then navigate to another page off my site and then click the back arrow to access my site again, only JSON is returned, I have to refresh just to see the page again. Any idea how to address this?
 
-## Context and Rumination
+## Rumination
 + It must be something to do with the headers of my response. I’ve scoured my front and backend and researched extensively and there are a few behaviors that have quite telling:
 	+ When I navigate from my auth page to another page and then click the back arrow, it throws  a `Unexpected < at position 0 in JSON` error.
 	+ When I navigate from my history page to another external page and back, it returns pure JSON with the header of the response being application/json. 
@@ -196,7 +196,7 @@
     but JSON is never presented, because the Ajax URL
     never appears within the browser address bar.
     ```
-    + This led to the recrudescence of the [404 Error on First Render](#404-Error-on-First-Render) I had quelled. It resulted in a 404 on the actual page when  navigating backwards, a step in the wrong direction for my situation it seems. 
+    + This led to the recrudescence of the [404 on First Render](#404-on-first-render) I had quelled. It resulted in a 404 on the actual page when  navigating backwards, a step in the wrong direction for my situation it seems. 
     + Albeit that fix did was not effective in my case, the article was invaluable for both confirming ideas I had developed and informing me more about the topic at hand.
 ## First Fix
 + After extensive research and testing, I found that I had to modify the way the Chrome browser cached by constructing a custom response in my backend:
@@ -238,7 +238,7 @@
         + Note that this statement does not make the other facet of the solution superfluous. If one removed the headers from either backend route connected with these dispatches, only the JSON object `{"errors": ["Unauthorized"]}` is observable in the frontend.
         + Fortunately, albeit wrapped in the try/catch statement for semantic reasons and more security, the `await dispatch(authenticateSignup());` is not invariably affected by the reload which has only been triggered thus far by the aforementioned syntax error. I confirmed this by placing an `alert()` in the catch block.
 + I later discovered that the bug persisted on the deployed site and that it had grown in scope, now affecting all page refreshes. 
-## Answer
+## Resolution
 + It turned out that this error was connected with the [404 Error on First Render](#404-Error-on-First-Render). The frontend (App.js) routes and the backend (Flask) routes should not be congruent. This leads the browser to serve the wrong type of data when reaching that URL. So, I left my backend routes with /api and removed that from my frontend routes, here's an example:
     ```shell
     <!-- Redux Frontend Route -->
@@ -256,8 +256,8 @@
     + I reached out to others and that's when it was suggested that I return to my previous route arrangement. A resource shared to me which detailed a situation to mine ([React - Page doesn't display when using the browser back button](https://stackoverflow.com/questions/56008265/react-page-doesnt-display-when-using-the-browser-back-button)) also suggested that the issue may be arising from route congruence.
     + I changed the routes and upon testing it again, I discovered that this bug didn't manifest in either the console or the view on the deployed site.
 ---
-# Search Page Permissions Bug
-## Context
+# Search Page Permissions
+## Issue
 + Refreshing my page while not logged in redirected me to my search page. That was expected, but I noticed that elements that were supposed to be conditionally rendered only when a user was logged in were appearing in my navigation bar. This was causing myriad undesirable behaviors. What was interesting was that this only occurred upon refresh, if I simply clicked the icons to direct myself there without reloading the DOM, everything would appear normally.
 + I discovered the backend was returning `{'errors': ['Unauthorized']}`. This was being registered as a truthy value by my frontend and thus causing my navigation bar to display elements the user did not have the permission to see. I thought that changing the return value to `None` would rectify this bug; however, this triggered another bug:
     ```shell
@@ -266,7 +266,7 @@
     The function either returned None or ended without a return statement.
     ```
 + Since I had to return a truthy value but also had to indicate to my frontend if the user had the proper permissions, I changed my code back to the previously returned object. I then changed all the frontend code relying on the presence of a user to check for `!user.errors` instead of `user`. This was partially effective but then I started getting `Cannot read property of null` errors in my frontend.
-## Answer
+## Resolution
 + I conditionally assigned a boolean to a variable based on whether the conditions were met to be considered a user (i.e., user object present and no errors coming from the backend).
    ```
     let isUser;
@@ -275,8 +275,8 @@
    ```
    + I used this anywhere frontend user verification was needed and it was completely effective. 
 ---
-# Time Toggle Trouble
-## Question
+# Time Toggle
+## Issue
 + On the initial click of the element, there’s no change in state even though a dispatch occurs. Every subsequent click ostensibly behaves as desired. 
 ## Context 
 + I convert between 24-hour and 12-hour time at the click of an element on my History page. The conversion process is sound and the backend is being manipulated as expected. 
@@ -328,7 +328,7 @@
         };   
         ``` 
         + The fact that the `toggleClock` was not toggling correctly brought me to realize that I would likely need to go back to the drawing board.
-## Solution
+## Resolution
 + I began thinking that perhaps all of the state needed to be stripped down. All of the conflicts arising were likely due to a jumbled state. So, to address the degraded data flow, I boiled my code down to the basics. I brought in if/else statements and used a let variable initialized to `clock24`.
     ```js
     let toggledClock = clock24;
@@ -354,37 +354,37 @@
     + And just like that the code started behaving as desired. I was initially wary of variable reassignment since it often falls short of adequately managing state; however, this was definitely a successful use case. 
 ---
 # Styling Create Theme Section
-## Context
+## Issue
 + I was running into issues styling my create theme form since I wanted to display horizontally in three rows. I was initially wondering how I would position 10 elements with their respective labels in three rows, dynamically changing based on the screen width.
         ![planning_1](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/create_theme_planning_images/planning_1.jpeg)
 	+ There were other peculiarities like element borders misaligning because of their container's sizes and dynamic style changes for my theme tester; however the positioning of the elements was the crux. 
 	+ Grid was an option; however, the labels would be displayed inline which threw off my hopes of having them above the inputs in their respective rows. So I though that absolutely positioned elements within an a relatively positioned parent would be the way to go. 
 		+ That was partially successful but there were considerable obstacles one would have to traverse to make them truly dynamic, obstacles that would require the help of media queries. 
 		+ I reconsidered a built-in solution, ruminating on how one could position those three rows of inputs with each label centered on top of its input. 
-## Answer
+## Resolution
 + After some planning, I came to the conclusion that a mix of flexbox, grid, absolute, and relative positioning would perfectly fit my needs. What I did was make a grid on the form level with three rows. Each row had display flex. Within each row were divs containing each input and its label and those divs also had display flex. I then positioned the buttons with position absolute in the relative container which held the form.
     ![planning_2](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/create_theme_planning_images/planning_2.jpeg)
 + It may initially seem excessive but it was super intuitive how it all came together. I had previously spend a tremendous amount of time trying to get the absolutely positioned elements to be completely dynamic and as soon as I switched my plan and used the grid-flex-flex strategy, my inputs were positioned correctly in minutes.
     ![planning_3](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/create_theme_planning_images/planning_3.jpeg)
 ---
 # Mixing Data With Form Data
-## Questions and Answers
-**E1**
+## Issues and Resolutions
+**I1**
 ```shell
 werkzeug.exceptions.BadRequestKeyError: 400 Bad Request:
 The browser (or proxy) sent a request that this server
 could not understand. KeyError: 'setting_id'
 ```
 
-**S1**
+**R1**
 + I discovered that I was using `request.files` for non-file keys of the form data. I changed my program to accept the non-file data with `request.form` and the file data with `request.files` and everything started coming together.
 
-**E2**
+**I2**
 ```shell
 raise TypeError("Not a boolean value: %r" % value) 
 ```
 
-**S2**
+**R2**
 + I found that formData.append turns the appended data into a string which I had to account for on the receiving end (my Python routes) since my db was expecting a boolean. 
   + Albeit the input data (`checked` attribute of a checkbox) came back as a boolean, it lost that type in the process of appending to form data and had to be type-casted back in my Python routes.
 + This allowed me to phase out the previous system I had for uploading media and other theme data. 
@@ -392,8 +392,8 @@ raise TypeError("Not a boolean value: %r" % value)
   + The first request would get all the theme information besides media and the second request would be a patch to immediately update the db with the media data, giving the illusion of a singular request to the client.
   +  Now all data could be appended to formData and retrieved on the Python routes side via request.form or request.files, depending on what was appropriate.
 ---
-# Flask Migration Bug
-## Error
+# Flask Migration
+## Issue
 ```shell
 File "/Users/.../Creepy_Crawler
 /.venv/lib/python3.9/site-packages/flask_login/utils.py", line 272, in decorated_view
@@ -409,11 +409,11 @@ TypeError: edit_user_profile() got an unexpected keyword argument 'settingID'
   def edit_user_profile(settingID): 
   ... 
   ```
-## Solution
+## Resolution
 + I encountered a situation where Flask-Migrate wasn't updating my tables. I had to and manually set the type of one of the erroring table columns to resolve the issue. This occurred after I had un-seeded, migrated, and upgraded several times for my project. The error would consistently show the wrong data type for one of the columns I had just updated. Later, I discovered that this (along with modifying the Alembic files directly) may have resulted in my database's corruption. I ended up having to drop and recreate my database locally and on Heroku. What I've learned is that individual changes to values and types within a given column don't reliably register in Alembic so it's best to just delete, migrate, upgrade, add the modified column, migrate, and upgrade if you want to see the changes to a section of your column reflected in your database.
 ---
-# 404 Error on First Render
-## Error
+# 404 on First Render
+## Issue
 ```shell
 127.0.0.1 - - [09/Nov/2021 14:59:28] "GET /creepycrawler/settings/ HTTP/1.1" 200 -
 127.0.0.1 - - [09/Nov/2021 14:59:45] "GET /settings HTTP/1.1" 404 -
@@ -421,11 +421,11 @@ TypeError: edit_user_profile() got an unexpected keyword argument 'settingID'
 ## First Fix
 + This problem arose out of dissonance between the loaded assets from my Flask backend and my App.js routes. Everything would load, and the site would be fully functionally; however, the error would persist on the first render of each page except root and if I followed a link to an external URL and navigated back to my site with the history back arrow, it would raise a 404 error on the page. I changed my frontend routes to reflect my backend routes and the issue was rectified. This meant changing the route in App.js from */settings* to */api/settings/* and then changing any reference to it, such as nav bar button to the same route.
 + After addressing this, I would get an authorization error in the console when accessing login and signup which could not be amended by simply making the Flask routes outfitted for both `GET` and `POST` requests. I discovered that I had an auth route in my backend for both my login and signup authorization which needed to be split up into a route for either (in my backend auth routes and my frontend session store).
-## Solution
-+ This was a false positive, the error does not appear on the deployed site. Changing the App.js and Flask routes to be the same results in the undesirable behaviors outlined in the [Browser Caching Bug](#Browser-Caching-Bug).
+## Resolution
++ This was a false positive, the error does not appear on the deployed site. Changing the App.js and Flask routes to be the same results in the undesirable behaviors outlined in [Browser Caching](#browser-caching).
 ---
 # Handling Internal Server Errors
-## Context
+## Issue
 + I was getting `CSRF Token expired` after leaving my application open for the night then awaking and trying to submit a form. It was popping up as an alert which is how the errors that pass my first layer—pre-validation—get formatted. This was undesirable, but in order to do anything about it I'd have to see the error again. 
 	+ So, I had to dig into how the token expiration was implemented in WTForms, and so I perused my .venv folder library and found the file responsible. I attempted to change "timedelta" to seconds in order to see it immediately; however, this was unsuccessful so I left it at minutes and changed the value to 1. This too was unsuccessful in triggering the error. 
 	+ I shut down my backend and my frontend and tried again, still wasn't triggered. I went into dev tools and attempted to change the expiration of the CSRF_TOKEN; however, a new one would just generate. 
@@ -433,14 +433,14 @@ TypeError: edit_user_profile() got an unexpected keyword argument 'settingID'
 + For time efficiency purposes, I did what I’ve done in other scenarios where testing a case-specific invalid value was not viable for a given validation: I plugged in an expression that would resolve to a falsy value like "1 = 2" in my backend routes and changed the status code for the error to 500.
 	+ That way I could emulate what the response would be if the frontend received a 500 status code error. I then wrote conditions to outfit all my frontend routes to catch such an error, refreshing the DOM if a backend server error were to arise instead of delivering them a message to do it themselves or doing nothing at all.
 	+ The only thing I have to watch out for is the fact that this can mask errors that occur if one isn’t aware of or forgets this auto refresh. I’ve observed several internal server errors that would have escaped my attention had I not been vigilant. Notwithstanding, it seems to be a sound fallback for the client. This is natural, so often in the process of protecting the client or program, obstacles present themselves for testing or bug hunting. HTML pre-validations attributes are an example. One has to comment them out just to test one’s backend forms. So, as with any codebase, one should be wary and willing to circumvent protective code for testing.
-## Answer
+## Resolution
 + I later discovered, when working on my crawler, that the CSRF token was actually a 400 error with the exact message being `The CSRF token has expired.`. I left the previous code, which had become a nice fallback for 500 errors that might sneak into the client's view; however, I added a condition before my alerts to reload if `data.errors[0] === 'The CSRF token has expired.'` Note that I had to key into the data being retrieved since it is an array.
 ---
 # Object Not Iterable in Flask Form
-## Error
+## Issue
 TypeError: 'function' object is not iterable
 
-## Solution
+## Resolution
 My Flask validation form had a custom function as the second argument (after the field label) in one of my input validations. That's why the program was rejecting it, it needed to be in a list and assigned to an attribute:
 ```py
 password = PasswordField('password', validators=[DataRequired(message='xyz'), customFunc])
@@ -451,17 +451,24 @@ password = PasswordField('password', customFunc)
 ```
 ---
 # Field Manipulation in Flask Forms 
-## Context
-I was wondering just what it would take to confuse my Flask forms since the labels I have in my backend form validators do not match my frontend, and I realized that WTForms may be resolving this by matching the input type with the field provided in the backend. So, I changed my string field to a password field for my email input and it didn't know where to look, even when the label was specified. My next test was to see if changing the order of same-type inputs could throw it off. I changed all references to the input with fruit names and only the variable names were left untampered with for later reassembly. The inputs were still registering correctly which really struck me as bizarre. 
+## Issue
+I was wondering just what it would take to confuse my Flask forms since the labels I have in my backend form validators do not match my frontend, and I realized that WTForms may be resolving this by matching the input type with the field provided in the backend. So, I changed my string field to a password field for my email input and it didn't know where to look, even when the label was specified. My next test was to see if changing the order of same-type inputs could throw it off. I changed all references to the input with fruit names and only the variable names were left un-tampered with for later reassembly. The inputs were still registering correctly which really struck me as bizarre. 
 
 Finally, I changed the variable names too, making some comments to put it back together after. That broke it! It was really wild to see how the form was picking up on the variable names of each field and attempting to resolve that with the label coming from the frontend. The only place I've encountered anything similar in my Finstagram project, I'll quote what I wrote about it here:
 ```
-For security and aesthetic purposes, the autocomplete is turned off on the forms. Google has pattern matching algorithms, however, which attempt to pick up any indicators that the field is referencing an email. It searches for placeholders and if no placeholder is set, it looks at any available labels, in my case it tried to read my aria-label. Note that autocomplete='off' doesn't work by itself though it does take care of some inputs. One has to experiment with words to bypass this behavior.
+For security and aesthetic purposes, the autocomplete is turned off on
+the forms. Google has pattern matching algorithms, however, which
+attempt to pick up any indicators that the field is referencing an
+email. It searches for placeholders and if no placeholder is set, it
+looks at any available labels, in my case it tried to read my
+aria-label. Note that autocomplete='off' doesn't work by itself though
+it does take care of some inputs. One has to experiment with words to
+bypass this behavior.
 ```
-## Question
+
+## Resolution
 This curiosity ended up paying dividends when I encountered a bug in another form. I couldn't get one of the validations to work.
 
-## Answer
 I changed the variable in my form to match the name of the label on my frontend input and it worked liked a charm. I found that the letter case can be different and spaces on the frontend are represented as underscores on the backend. This confirmed a few conjectures I had about how flask must be resolving the frontend label and backend variable. Look at the following example which models what I gleaned:
 + Backend Form
 	```py
@@ -472,8 +479,8 @@ I changed the variable in my form to match the name of the label on my frontend 
 	<label htmlFor='x-y-z'>Var Name</label>
 	```
 ---
-# Backend Nesting Error
-## Error
+# Backend Conditional Nesting
+## Issue
 ```shell
 events.js:292
       throw er; // Unhandled 'error' event
@@ -495,7 +502,7 @@ Emitted 'error' event on ServerResponse instance at:
   code: 'ERR_STREAM_WRITE_AFTER_END'
 }
 ```
-## Solution
+## Resolution
 This is the second time I ran into this error, last time was with AWS when I included application/json in the header for my file transfer to my backend (before I embedded the request in formData with other input values). It shut down my entire frontend after being hit just like before; however, this time it was attributed to the structure of my backend routes. I nested all the conditions in my edit route in a manner that was returning something unexpected to my frontend store. So, what I did was reorganize my backend routes so that instead of nesting every condition inside of a higher order condition and returning errors if any of those internal conditions were not met, I paired each error return with its negative condition and returned if that negative condition was met. This solved the issue and made the code far clearer and open to maintenance. 
 
 For reference, instead of doing:
@@ -518,10 +525,10 @@ if c not in d:
     return { 'error': 'unsuccessful' }
 ```
 ---
-# JavaScript Global Flag Regex Bug
-## Context
+# JavaScript Global Flag Regex
+## Issue
 + Not only does the JavaScript g flag not stop at the first match within a given string, it will match over subsequent calls. 
-## Answer
+## Resolution
 + To solve the bug I encountered, I stripped down my surrounding code. This allowed me to isolate and eliminate the behavior. I had multiple test methods being called for debugging purposes but they were ironically perpetuating the bug by summoning the g flag before it was intended. I removed the extra methods along with any unnecessary g flags. This is the behavior reduced to its most bare components:
     ```js
         const r = /\w/g;
@@ -529,10 +536,10 @@ if c not in d:
         const testB = r.test('1');  // false
     ```
 ---
-# Trouble Deploying to Heroku
-## Context
+# Heroku Deployment
+## Issue
 + As I was cleaning up my directory structure, I noticed superfluous node_modules folders in my project root. After deleting them, other errors started to arise, locally and when trying to deploy. I tried several things but finally one error gave me steps to follow in my frontend console:
-## Answer
+## Resolution
 ```shell
 To fix the dependency tree, try following the steps below in the exact order:
 
@@ -541,8 +548,8 @@ To fix the dependency tree, try following the steps below in the exact order:
   3. Remove "eslint" from dependencies and/or devDependencies in the package.json file in your project folder.
   4. Run npm install or yarn, depending on the package manager you use.
 ```
-## Useful Tips
-+ Sometimes discrepencies between the Heroku database and your local database (for which your local environment is outfitted) can cause issues. 
+## Rumination
++ Sometimes discrepancies between the Heroku database and your local database (for which your local environment is outfitted) can cause issues. 
     + Using `Heroku logs` can assist in diagnosing what the error's cause. Here's how to assure Heroku's database is up-to-date.
         ```shell
         heroku run -a creepy-crawler-1 flask seed undo
@@ -576,10 +583,10 @@ To fix the dependency tree, try following the steps below in the exact order:
             ```
 ---
 # Getting ESLint to Work
-## Question
+## Issue
 + How do I get ESlint to run in my chosen directory? 
     + I did `npm install --save-dev eslint` and `npx eslint --init`, then configured the *eslintrc.json* in my root but all I have are the warnings that come with the VSCode ESlint extension. The rules I set up in that *eslintrc.json* only work in my top-most directory, not my react-app.
-## Answer
+## Resolution
 + I deleted all *package.json* files in my root (they had only been created in a previous unsuccessful attempt to get it to work in all directories and were unnecessary bloat), solely keeping the extension on my IDE (VSCode) and then I made a file in my *react-app* directory called *.eslintrc.json*. Next I placed the following code and the linter immediately picked it up and started abiding by the style guide I picked:
   ```json
   {
@@ -590,7 +597,7 @@ To fix the dependency tree, try following the steps below in the exact order:
 + `npx install-peerdeps --dev eslint-config-airbnb` will solve the error that states airbnb-base can't be extended to.
 + Deleting `"parser": "babel-eslint",` from the *.eslintrc.json* file will solve the error that mentions babel-eslint-parser.
 ---
-# History Order Bug
+# History Entry Order
 
 *CRUD — create, read, update, delete*
 
@@ -646,7 +653,7 @@ As you'll see in the following picture, the re-indexing kills any instant lookup
     + As mentioned, my update operation can seamlessly change a clicked element's data but the order of all the elements on the DOM can only be changed on refresh since that information is coming from the thunk belonging to the read operation.
     + In this instance, the O(1) lookup time is overshadowed by the fact that I refresh upon redirect, so by the time one goes back to history, everything is ordered properly.
 
-## Solution
+## Resolution
 + I made my backend return more. Instead of creating a reference object on the frontend to manipulate the DOM then refreshing anytime the history page was accessed to prevent from duplicate key errors in React, I just dispatched the newly ordered content for each CRUD operation. 
 + The database is already being manipulated, all that was added was a more general query to grab all of the entries afterward and a return that type-casted the all the ordered entries into a dictionary as opposed to merely a success message (for `DELETE`) or an individual entry (for `UPDATE` and `CREATE`). `READ` was already outfitted for this activity. This eliminated the following:
     + all window refreshed when accessing history
@@ -705,7 +712,7 @@ export const historyReducer = (state = initialState, action) => {
 };
 ```
 ---
-# History Entry Bug
+# Backend History Entry
 **Error Type:** Semantic
 
 **Top-Level Description**: My search is not being logged to my database's history table.
@@ -715,12 +722,12 @@ export const historyReducer = (state = initialState, action) => {
 
 **Frontend**
 
-The entry is made here
+The entry is made
 *frontend_display*
 <br>
 ![frontend_display](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_entry_bug_images/frontend_display.png)
 
-I send the relevant data from my search form's onChange event and dispatch in my searchHandler function
+I send the relevant data from my search form's `onChange` event and dispatch in my searchHandler function
 *frontend_search_page_component*
 <br>
 ![frontend_search_page_component](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_entry_bug_images/frontend_display.png)
@@ -735,7 +742,7 @@ It's sent to my store and processed by my thunk and reducer
 <br>
 ![frontend_history_reducer](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_entry_bug_images/frontend_history_reducer.png)
 
-By this point, I'm receiving all the values I expect. Initially, I faced an issue with new Date() unexpectedly returning an object albeit appearing as a string; however, that was rectified. Here is what my console looks like:
+By this point, I'm receiving all the values I expect. Initially, I faced an issue with `new Date()` unexpectedly returning an object albeit appearing as a string; however, that was rectified. Here is what my console looks like:
 
 *frontend_console*
 <br>
@@ -774,7 +781,7 @@ Here are relevant snippets from my database tables:
 <br>
 ![backend_users_table](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_entry_bug_images/backend_users_table.png)
 
-## Solution
+## Resolution
 + csrf token in routes
     + or can't post
 + trailing slash in store request
@@ -788,8 +795,8 @@ Here are relevant snippets from my database tables:
 + visit needs to allow null
     + or can't post
 ---
-# AWS Integration Bug
-## Questions and Answers
+# AWS Integration
+## Issues and Resolutions
 **Q1**
 + Logging formData directly prints an empty object. How do I check if I appended to formData correctly?
 
@@ -865,7 +872,7 @@ our records.
 	}
 	```
 
-## Useful Tips
+## Rumination
 + In order to immediately identify the origin of the bug (ie., aws account settings or my code), I uploaded manually to my bucket on my browser and tried the view the image url. It gave back a concise error telling me I wasn't authorized to view the upload.
 	```
 	<Error>
