@@ -356,16 +356,16 @@
 # Styling Create Theme Section
 ## Issue
 + I was running into issues styling my create theme form since I wanted to display horizontally in three rows. I was initially wondering how I would position 10 elements with their respective labels in three rows, dynamically changing based on the screen width.
-        ![planning_1](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/create_theme_planning_images/planning_1.jpeg)
+        ![planning_1](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/images_3/planning_1.jpeg)
 	+ There were other peculiarities like element borders misaligning because of their container's sizes and dynamic style changes for my theme tester; however the positioning of the elements was the crux. 
 	+ Grid was an option; however, the labels would be displayed inline which threw off my hopes of having them above the inputs in their respective rows. So I though that absolutely positioned elements within an a relatively positioned parent would be the way to go. 
 		+ That was partially successful but there were considerable obstacles one would have to traverse to make them truly dynamic, obstacles that would require the help of media queries. 
 		+ I reconsidered a built-in solution, ruminating on how one could position those three rows of inputs with each label centered on top of its input. 
 ## Resolution
 + After some planning, I came to the conclusion that a mix of flexbox, grid, absolute, and relative positioning would perfectly fit my needs. What I did was make a grid on the form level with three rows. Each row had display flex. Within each row were divs containing each input and its label and those divs also had display flex. I then positioned the buttons with position absolute in the relative container which held the form.
-    ![planning_2](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/create_theme_planning_images/planning_2.jpeg)
+    ![planning_2](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/images_3/planning_2.jpeg)
 + It may initially seem excessive but it was super intuitive how it all came together. I had previously spend a tremendous amount of time trying to get the absolutely positioned elements to be completely dynamic and as soon as I switched my plan and used the grid-flex-flex strategy, my inputs were positioned correctly in minutes.
-    ![planning_3](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/create_theme_planning_images/planning_3.jpeg)
+    ![planning_3](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/images_3/planning_3.jpeg)
 ---
 # Mixing Data With Form Data
 ## Issues and Resolutions
@@ -603,27 +603,27 @@ To fix the dependency tree, try following the steps below in the exact order:
 
 *backend routes*
 <br>
-![backend_routes](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_order_bug_images/backend_routes.png)
+![backend_routes](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/images_2/backend_routes.png)
 
 At this point, my object is this in the backend:
 
-![backend_terminal](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_order_bug_images/backend_terminal.png)
+![backend_terminal](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/images_2/backend_terminal.png)
 
 It's a list of 87 entries ordered how I would like. It is then parsed by json on the frontend here:
 
-![frontend_routes](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_order_bug_images/backend_terminal.png)
+![frontend_routes](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/images_2/backend_terminal.png)
 
 The order and functional structure is maintained, the only visible difference being that the indices are visible in the frontend console:
 
-![frontend_console](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_order_bug_images/frontend_console_1.png)
+![frontend_console](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/images_2/frontend_console_1.png)
 
 Where the data finally loses its order is in the READ_HISTORY case of my history reducer:
 
-![history_reducer](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_order_bug_images/history_reducer.png)
+![history_reducer](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/images_2/history_reducer.png)
 
 The data is now ordered by index:
 
-![frontend_console_2](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_order_bug_images/frontend_console_2.png)
+![frontend_console_2](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/images_2/frontend_console_2.png)
 <br>
 It will also appear as such in my state.
 
@@ -632,7 +632,7 @@ I need to have my indices match the ids for the sake of O(1) lookup time for my 
 
 As you'll see in the following picture, the re-indexing kills any instant lookup time chances:
 
-![frontend_console_3](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_order_bug_images/frontend_console_3.png)
+![frontend_console_3](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/images_2/frontend_console_3.png)
 
 **What I wanted:**
 + O(1) lookup time for UD operations
@@ -724,28 +724,28 @@ My search is not being logged to my database's history table.
 The entry is made
 *frontend_display*
 <br>
-![frontend_display](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_entry_bug_images/frontend_display.png)
+![frontend_display](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/images_1/frontend_display.png)
 
 I send the relevant data from my search form's `onChange` event and dispatch in my searchHandler function
 *frontend_search_page_component*
 <br>
-![frontend_search_page_component](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_entry_bug_images/frontend_display.png)
+![frontend_search_page_component](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/images_1/frontend_display.png)
 
 
 It's sent to my store and processed by my thunk and reducer
 *frontend_history_thunk*
 <br>
-![frontend_history_thunk](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_entry_bug_images/frontend_history_thunk.png)
+![frontend_history_thunk](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/images_1/frontend_history_thunk.png)
 
 *frontend_history_reducer*
 <br>
-![frontend_history_reducer](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_entry_bug_images/frontend_history_reducer.png)
+![frontend_history_reducer](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/images_1/frontend_history_reducer.png)
 
 By this point, I'm receiving all the values I expect. Initially, I faced an issue with `new Date()` unexpectedly returning an object albeit appearing as a string; however, that was rectified. Here is what my console looks like:
 
 *frontend_console*
 <br>
-![frontend_console](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_entry_bug_images/frontend_console.png)
+![frontend_console](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/images_1/frontend_console.png)
 
 **Backend**
 
@@ -754,13 +754,13 @@ This route is hit:
 
 *backend_history_routes*
 <br>
-![backend_history_routes](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_entry_bug_images/backend_history_routes.png)
+![backend_history_routes](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/images_1/backend_history_routes.png)
 
 The print statement doesn't make it inside of the conditional, as evinced in my terminal:
 
 *backend_terminal*
 <br>
-![backend_terminal](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_entry_bug_images/backend_terminal.png)
+![backend_terminal](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/images_1/backend_terminal.png)
 This makes me think that the form may not be validating as expected.
 
 **Possible Bug Origin**
@@ -768,17 +768,17 @@ The route summons the following form:
 
 *backend_search_form*
 <br>
-![backend_search_form](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_entry_bug_images/backend_search_form.png)
+![backend_search_form](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/images_1/backend_search_form.png)
 
 Here are relevant snippets from my database tables:
 
 *backend_histories_table*
 <br>
-![backend_histories_table](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_entry_bug_images/backend_histories_table.png)
+![backend_histories_table](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/images_1/backend_histories_table.png)
 
 *backend_users_table*
 <br>
-![backend_users_table](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/history_entry_bug_images/backend_users_table.png)
+![backend_users_table](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/images_1/backend_users_table.png)
 
 ## Resolution
 + csrf token in routes
