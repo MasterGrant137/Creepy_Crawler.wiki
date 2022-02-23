@@ -196,7 +196,7 @@ Here is an outline of my methodology:
 + Originally, I was thinking about resetting state in my create theme component every time the user switched a theme. I came to realize that this isn't a desirable behavior since a user may want to switch themes while continuing to create a theme. The create theme and edit theme components are naturally decoupled since I have them in separate components so it was no issue allowing my create theme component state to be different than that which is stored in the Redux store and present throughout the rest of the document. 
 + However, due to the amount of obstacles I encountered while pursuing that undesirable behavior, I was deeply curious how I would have made the two communicate if I actually wanted them to (i.e. selecting a theme on edit form resets input values on create form). 
 + The main crux is that albeit style values are changing for the whole application immediately when the use theme button is pressed in the edit theme component, the state isn't reset in the create theme component.
-I decide that if I wanted to do this I could use React context which is what I used to construct my modals.
+I decided that if I wanted to do this I could use React context which is what I used to construct my modals.
 + I cycled through several ideas to arrive at that conclusion:
   + altering the DOM directly (since create theme component elements are available to the edit theme component in the DOM) doesn't last
   + merging the components so that they can share state is a step backwards in development since they were intentionally compartmentalized
