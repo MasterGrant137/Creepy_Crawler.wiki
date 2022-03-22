@@ -861,9 +861,6 @@ our records.
 			{
 				"Sid": "Stmt1420751757000",
 				"Effect": "Allow",
-				"Principal": {
-					"AWS": "*"
-				},
 				"Action": "s3:*",
 				"Resource": "arn:aws:s3:::NAME_OF_BUCKET/*"
 			}
