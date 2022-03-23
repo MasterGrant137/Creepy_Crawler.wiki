@@ -890,3 +890,9 @@ our records.
 		</Message><AWSAccessKeyId>12345EXAMPLE</AWSAccessKeyId>
 		```
 	+ I shut down all of my servers and restarted my shell. This addressed the previous error, but that's when I first encountered the `<Message>Access Denied</Message>` error. This would foreshadow what I would later view on my aws account when I uploaded manually. As aforementioned, this was rectified by changing my `Bucket policy` settings.
+
+**Q5**
++ How do i solve this error: `AccessControlListNotSupported: The bucket does not allow ACLs`?
+
+**A5**
++ `Buckets` > `Permissions` > Edit `Object Ownership` > Select `ACLs enabled`
