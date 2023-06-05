@@ -904,10 +904,10 @@ I keep getting the issue `unexpected end of JSON input`. It also doesn't appear 
 
 ## Resolution
 I had changed several locations that either reference or influence the port that Flask uses, such as:
-+ *internal_port* altered in fly.toml
-+ *FLASK_RUN_PORT* altered in .flaskenv
-+ *EXPOSE* altered in Dockerfile
++ `internal_port` altered in *fly.toml*
++ `FLASK_RUN_PORT` altered in *.flaskenv*
++ `EXPOSE` altered in *Dockerfile*
 
-However, I had forgotten to change the critical connection point between the front and back end located in *package.json*
-+ `"proxy": "http://localhost:8080"`
+However, I had forgotten to change the critical connection point between the front and back end:
++ `proxy` altered in *package.json*
 ---
