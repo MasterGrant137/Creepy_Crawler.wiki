@@ -918,3 +918,4 @@ On *fly.io*, the search engine kept timing out no matter how long I allowed the 
 
 ## Resolution
 + In the *react-app* directory, edit the *scripts* object in the *package.json* so that `"start": "react-scripts start"` is changed to `"start": "cross-env NODE_OPTIONS=--max_old_space=192 webpack"`. This will free up more memory and prevent the application from crashing on each query on the deployed site.
+---
