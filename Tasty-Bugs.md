@@ -135,7 +135,7 @@
     ```js
     const performanceEntries = performance.getEntriesByType('navigation');
     ```
-    + However, none of my frontend code is being hit when this happens. I can't get a console.log through, let alone an event handler utilizing data derived from that method.
+    + However, none of my front-end code is being hit when this happens. I can't get a console.log through, let alone an event handler utilizing data derived from that method.
 + My back end was not reporting any request coming through, successful or otherwise. I watched for any status code updated and put a print statement to try to see if there was any information whatsoever I could leverage to my advantage. 
 + This did does not occur when navigating between pages on my site, or reloading my DOM. Oddly enough, it doesn't occur on my search page either.
 + Here are my responses annotated (I'll delimit the comments by a `//$` or `//!`):
@@ -235,11 +235,11 @@
         })();
         }, [dispatch]);
         ```
-        + Note that this statement does not make the other facet of the solution superfluous. If one removed the headers from either back-end route connected with these dispatches, only the JSON object `{"errors": ["Unauthorized"]}` is observable in the frontend.
+        + Note that this statement does not make the other facet of the solution superfluous. If one removed the headers from either back-end route connected with these dispatches, only the JSON object `{"errors": ["Unauthorized"]}` is observable in the front end.
         + Fortunately, albeit wrapped in the try/catch statement for semantic reasons and more security, the `await dispatch(authenticateSignup());` is not invariably affected by the reload which has only been triggered thus far by the aforementioned syntax error. I confirmed this by placing an `alert()` in the catch block.
 + I later discovered that the bug persisted on the deployed site and that it had grown in scope, now affecting all page refreshes. 
 ## Resolution
-+ It turned out that this error was connected with the [404 Error on First Render](#404-Error-on-First-Render). The front-end (App.js) routes and the back-end (Flask) routes should not be congruent. This leads the browser to serve the wrong type of data when reaching that URL. So, I left my back-end routes with /api and removed that from my frontend routes, here's an example:
++ It turned out that this error was connected with the [404 Error on First Render](#404-Error-on-First-Render). The front-end (App.js) routes and the back-end (Flask) routes should not be congruent. This leads the browser to serve the wrong type of data when reaching that URL. So, I left my back-end routes with /api and removed that from my front-end routes, here's an example:
     ```shell
     <!-- Redux Front-End Route -->
     '/api/search/results/'
@@ -247,7 +247,7 @@
     <!-- Flask Back-End Route -->
     '/api/search/results/'
 
-    <!-- App.js Frontend Route -->
+    <!-- App.js Front-End Route -->
     '/search/results/'
     ```
 + As for the 404 that was raised in the console upon first render of each page alongside the 404 that was raised on the page when navigating to an external page and back to my site, none of that is present on the deployed site. So, localhost was giving me a false positive.
@@ -259,13 +259,13 @@
 # Search Page Permissions
 ## Issue
 + Refreshing my page while not logged in redirected me to my search page. That was expected, but I noticed that elements that were supposed to be conditionally rendered only when a user was logged in were appearing in my navigation bar. This was causing myriad undesirable behaviors. What was interesting was that this only occurred upon refresh, if I simply clicked the icons to direct myself there without reloading the DOM, everything would appear normally.
-+ I discovered the back end was returning `{'errors': ['Unauthorized']}`. This was being registered as a truthy value by my frontend and thus causing my navigation bar to display elements the user did not have the permission to see. I thought that changing the return value to `None` would rectify this bug; however, this triggered another bug:
++ I discovered the back end was returning `{'errors': ['Unauthorized']}`. This was being registered as a truthy value by my front end and thus causing my navigation bar to display elements the user did not have the permission to see. I thought that changing the return value to `None` would rectify this bug; however, this triggered another bug:
     ```shell
         raise TypeError(
     TypeError: The view function for 'auth.authenticateSignup' did not return a valid response. 
     The function either returned None or ended without a return statement.
     ```
-+ Since I had to return a truthy value but also had to indicate to my frontend if the user had the proper permissions, I changed my code back to the previously returned object. I then changed all the frontend code relying on the presence of a user to check for `!user.errors` instead of `user`. This was partially effective but then I started getting `Cannot read property of null` errors in my frontend.
++ Since I had to return a truthy value but also had to indicate to my front end if the user had the proper permissions, I changed my code back to the previously returned object. I then changed all the front end code relying on the presence of a user to check for `!user.errors` instead of `user`. This was partially effective but then I started getting `Cannot read property of null` errors in my front end.
 ## Resolution
 + I conditionally assigned a boolean to a variable based on whether the conditions were met to be considered a user (i.e., user object present and no errors coming from the back end).
    ```
@@ -273,7 +273,7 @@
     if (user && !user.errors) isUser = true;
     else isUser = false;
    ```
-   + I used this anywhere frontend user verification was needed and it was completely effective. 
+   + I used this anywhere front-end user verification was needed and it was completely effective. 
 ---
 # Time Toggle
 ## Issue
@@ -420,7 +420,7 @@ TypeError: edit_user_profile() got an unexpected keyword argument 'settingID'
 ```
 ## First Fix
 + This problem arose out of dissonance between the loaded assets from my Flask back end and my App.js routes. Everything would load, and the site would be fully functionally; however, the error would persist on the first render of each page except root and if I followed a link to an external URL and navigated back to my site with the history back arrow, it would raise a 404 error on the page. I changed my front-end routes to reflect my back-end routes and the issue was rectified. This meant changing the route in App.js from */settings* to */api/settings/* and then changing any reference to it, such as nav bar button to the same route.
-+ After addressing this, I would get an authorization error in the console when accessing login and signup which could not be amended by simply making the Flask routes outfitted for both `GET` and `POST` requests. I discovered that I had an auth route in my back end for both my login and signup authorization which needed to be split up into a route for either (in my back-end auth routes and my frontend session store).
++ After addressing this, I would get an authorization error in the console when accessing login and signup which could not be amended by simply making the Flask routes outfitted for both `GET` and `POST` requests. I discovered that I had an auth route in my back end for both my login and signup authorization which needed to be split up into a route for either (in my back-end auth routes and my front-end session store).
 ## Resolution
 + This was a false positive, the error does not appear on the deployed site. Changing the App.js and Flask routes to be the same results in the undesirable behaviors outlined in [Browser Caching](#browser-caching).
 ---
@@ -431,7 +431,7 @@ TypeError: edit_user_profile() got an unexpected keyword argument 'settingID'
 	+ I shut down my back end and my front end and tried again, still wasn't triggered. I went into dev tools and attempted to change the expiration of the CSRF_TOKEN; however, a new one would just generate. 
 ## First Fix
 + For time efficiency purposes, I did what I’ve done in other scenarios where testing a case-specific invalid value was not viable for a given validation: I plugged in an expression that would resolve to a falsy value like "1 = 2" in my back-end routes and changed the status code for the error to 500.
-	+ That way I could emulate what the response would be if the frontend received a 500 status code error. I then wrote conditions to outfit all my frontend routes to catch such an error, refreshing the DOM if a back-end server error were to arise instead of delivering them a message to do it themselves or doing nothing at all.
+	+ That way I could emulate what the response would be if the front end received a 500 status code error. I then wrote conditions to outfit all my front-end routes to catch such an error, refreshing the DOM if a back-end server error were to arise instead of delivering them a message to do it themselves or doing nothing at all.
 	+ The only thing I have to watch out for is the fact that this can mask errors that occur if one isn’t aware of or forgets this auto refresh. I’ve observed several internal server errors that would have escaped my attention had I not been vigilant. Notwithstanding, it seems to be a sound fallback for the client. This is natural, so often in the process of protecting the client or program, obstacles present themselves for testing or bug hunting. HTML pre-validations attributes are an example. One has to comment them out just to test one’s back-end forms. So, as with any codebase, one should be wary and willing to circumvent protective code for testing.
 ## Resolution
 + I later discovered, when working on my crawler, that the CSRF token was actually a 400 error with the exact message being `The CSRF token has expired.`. I left the previous code, which had become a nice fallback for 500 errors that might sneak into the client's view; however, I added a condition before my alerts to reload if `data.errors[0] === 'The CSRF token has expired.'` Note that I had to key into the data being retrieved since it is an array.
@@ -452,9 +452,9 @@ password = PasswordField('password', customFunc)
 ---
 # Field Manipulation in Flask Forms 
 ## Issue
-I was wondering just what it would take to confuse my Flask forms since the labels I have in my back-end form validators do not match my frontend, and I realized that WTForms may be resolving this by matching the input type with the field provided in the back end. So, I changed my string field to a password field for my email input and it didn't know where to look, even when the label was specified. My next test was to see if changing the order of same-type inputs could throw it off. I changed all references to the input with fruit names and only the variable names were left un-tampered with for later reassembly. The inputs were still registering correctly which really struck me as bizarre. 
+I was wondering just what it would take to confuse my Flask forms since the labels I have in my back-end form validators do not match my front end, and I realized that WTForms may be resolving this by matching the input type with the field provided in the back end. So, I changed my string field to a password field for my email input and it didn't know where to look, even when the label was specified. My next test was to see if changing the order of same-type inputs could throw it off. I changed all references to the input with fruit names and only the variable names were left un-tampered with for later reassembly. The inputs were still registering correctly which really struck me as bizarre. 
 
-Finally, I changed the variable names too, making some comments to put it back together after. That broke it! It was really wild to see how the form was picking up on the variable names of each field and attempting to resolve that with the label coming from the frontend. The only place I've encountered anything similar in my Finstagram project, I'll quote what I wrote about it here:
+Finally, I changed the variable names too, making some comments to put it back together after. That broke it! It was really wild to see how the form was picking up on the variable names of each field and attempting to resolve that with the label coming from the front end. The only place I've encountered anything similar in my Finstagram project, I'll quote what I wrote about it here:
 ```
 For security and aesthetic purposes, the autocomplete is turned off on
 the forms. Google has pattern matching algorithms, however, which
@@ -469,7 +469,7 @@ bypass this behavior.
 ## Resolution
 This curiosity ended up paying dividends when I encountered a bug in another form. I couldn't get one of the validations to work.
 
-I changed the variable in my form to match the name of the label on my frontend input and it worked liked a charm. I found that the letter case can be different and spaces on the frontend are represented as underscores on the back end. This confirmed a few conjectures I had about how flask must be resolving the front-end label and back-end variable. Look at the following example which models what I gleaned:
+I changed the variable in my form to match the name of the label on my front-end input and it worked liked a charm. I found that the letter case can be different and spaces on the front end are represented as underscores on the back end. This confirmed a few conjectures I had about how flask must be resolving the front-end label and back-end variable. Look at the following example which models what I gleaned:
 + Back-End Form
 	```py
 	 var_name = StringField('text', [Length(max=10, message='xyz')])
@@ -503,7 +503,7 @@ Emitted 'error' event on ServerResponse instance at:
 }
 ```
 ## Resolution
-This is the second time I ran into this error, last time was with AWS when I included application/json in the header for my file transfer to my back end (before I embedded the request in formData with other input values). It shut down my entire frontend after being hit just like before; however, this time it was attributed to the structure of my back-end routes. I nested all the conditions in my edit route in a manner that was returning something unexpected to my frontend store. So, what I did was reorganize my back-end routes so that instead of nesting every condition inside of a higher order condition and returning errors if any of those internal conditions were not met, I paired each error return with its negative condition and returned if that negative condition was met. This solved the issue and made the code far clearer and open to maintenance. 
+This is the second time I ran into this error, last time was with AWS when I included application/json in the header for my file transfer to my back end (before I embedded the request in formData with other input values). It shut down my entire front end after being hit just like before; however, this time it was attributed to the structure of my back-end routes. I nested all the conditions in my edit route in a manner that was returning something unexpected to my front-end store. So, what I did was reorganize my back-end routes so that instead of nesting every condition inside of a higher order condition and returning errors if any of those internal conditions were not met, I paired each error return with its negative condition and returned if that negative condition was met. This solved the issue and made the code far clearer and open to maintenance. 
 
 For reference, instead of doing:
 ```py
@@ -538,7 +538,7 @@ if c not in d:
 ---
 # Heroku Deployment
 ## Issue
-+ As I was cleaning up my directory structure, I noticed superfluous node_modules folders in my project root. After deleting them, other errors started to arise, locally and when trying to deploy. I tried several things but finally one error gave me steps to follow in my frontend console:
++ As I was cleaning up my directory structure, I noticed superfluous node_modules folders in my project root. After deleting them, other errors started to arise, locally and when trying to deploy. I tried several things but finally one error gave me steps to follow in my front-end console:
 ## Resolution
 ```shell
 To fix the dependency tree, try following the steps below in the exact order:
@@ -557,7 +557,7 @@ To fix the dependency tree, try following the steps below in the exact order:
         heroku run -a creepy-crawler-1 flask db upgrade
         heroku run -a creepy-crawler-1 flask seed all
         ```
-    + Dissonance between Redux routes and back-end routes can also cause issues, such as data not displaying on the deployed frontend albeit some of the site may be visible and even functional. I've observed that trailing slash differences can be a cause of this and can be a false negative on localhost.
+    + Dissonance between Redux routes and back-end routes can also cause issues, such as data not displaying on the deployed front end albeit some of the site may be visible and even functional. I've observed that trailing slash differences can be a cause of this and can be a false negative on localhost.
     + For GitHub action's auto deployment, you may run into obstacles if you don't have the HEROKU_API_KEY in your repository's *Secrets* section or if you're missing the YAML code block.
         + to generate a HEROKU_API_KEY, copy the token after entering `heroku authorizations:create` into the terminal
         + this is the YAML code block once you choose the option to *set up a workflow yourself*:
@@ -593,7 +593,7 @@ To fix the dependency tree, try following the steps below in the exact order:
     "extends": ["airbnb-base"]
   }
   ```
-+ One must assure that the install commands are run on the first level of the react-app (frontend) directory.
++ One must assure that the install commands are run on the first level of the react-app (front-end) directory.
 + `npx install-peerdeps --dev eslint-config-airbnb` will solve the error that states airbnb-base can't be extended to.
 + Deleting `"parser": "babel-eslint",` from the *.eslintrc.json* file will solve the error that mentions babel-eslint-parser.
 ---
@@ -609,13 +609,13 @@ At this point, my object is this in the back end:
 
 ![back_end_terminal](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/images_2/back_end_terminal.png)
 
-It's a list of 87 entries ordered how I would like. It is then parsed by json on the frontend here:
+It's a list of 87 entries ordered how I would like. It is then parsed by json on the front end here:
 
-![frontend_routes](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/images_2/back_end_terminal.png)
+![front_end_routes](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/images_2/back_end_terminal.png)
 
-The order and functional structure is maintained, the only visible difference being that the indices are visible in the frontend console:
+The order and functional structure is maintained, the only visible difference being that the indices are visible in the front-end console:
 
-![frontend_console](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/images_2/frontend_console_1.png)
+![front_end_console](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/images_2/front_end_console_1.png)
 
 Where the data finally loses its order is in the READ_HISTORY case of my history reducer:
 
@@ -623,7 +623,7 @@ Where the data finally loses its order is in the READ_HISTORY case of my history
 
 The data is now ordered by index:
 
-![frontend_console_2](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/images_2/frontend_console_2.png)
+![front_end_console_2](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/images_2/front_end_console_2.png)
 <br>
 It will also appear as such in my state.
 
@@ -632,7 +632,7 @@ I need to have my indices match the ids for the sake of O(1) lookup time for my 
 
 As you'll see in the following picture, the re-indexing kills any instant lookup time chances:
 
-![frontend_console_3](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/images_2/frontend_console_3.png)
+![front_end_console_3](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/images_2/front_end_console_3.png)
 
 **What I wanted:**
 + O(1) lookup time for UD operations
@@ -640,7 +640,7 @@ As you'll see in the following picture, the re-indexing kills any instant lookup
 + minimal dispatches 
 
 **Thought I could:**
-+  eliminate the delete and update cases from my switch (they won’t be altering the frontend directly)
++  eliminate the delete and update cases from my switch (they won’t be altering the front end directly)
 + spread my entries into new state (to preserve the back-end ordered data)
 + trigger refresh upon after redirecting to target page 
 
@@ -654,14 +654,14 @@ As you'll see in the following picture, the re-indexing kills any instant lookup
     + In this instance, the O(1) lookup time is overshadowed by the fact that I refresh upon redirect, so by the time one goes back to history, everything is ordered properly.
 
 ## Resolution
-+ I made my back end return more. Instead of creating a reference object on the frontend to manipulate the DOM then refreshing anytime the history page was accessed to prevent from duplicate key errors in React, I just dispatched the newly ordered content for each CRUD operation. 
++ I made my back end return more. Instead of creating a reference object on the front end to manipulate the DOM then refreshing anytime the history page was accessed to prevent from duplicate key errors in React, I just dispatched the newly ordered content for each CRUD operation. 
 + The database is already being manipulated, all that was added was a more general query to grab all of the entries afterward and a return that type-casted the all the ordered entries into a dictionary as opposed to merely a success message (for `DELETE`) or an individual entry (for `UPDATE` and `CREATE`). `READ` was already outfitted for this activity. This eliminated the following:
     + all window refreshed when accessing history
     + reference object for CRUD operations
     + entry data updates but history does not reorganize
 
 + The previous way was giving the illusion of a dynamic page by manipulating the DOM directly and refreshing it right before it was re-accessed (e.g., by a search entry being added or by clicking to another page on the site and clicking back). This destroyed any performance benefit the reference object offered and detracted from the UX.
-+ In conclusion, the solution to my initial conundrum was to manipulate my back end as usual (e.g., send delete request, have db delete) but return a more thorough response to my frontend (i.e., all entries instead of merely one entry or a success message) for dispatch.
++ In conclusion, the solution to my initial conundrum was to manipulate my back end as usual (e.g., send delete request, have db delete) but return a more thorough response to my front-end (i.e., all entries instead of merely one entry or a success message) for dispatch.
     + One can see how substantial this development was for my application as it eliminated the last of page refreshes governing my site's core functionality (only present for 500 internal server errors now)—a true boon to my application's performance, the user experience, and code readability.
 
 For reference, my history reducer went from:
@@ -719,33 +719,33 @@ export const historyReducer = (state = initialState, action) => {
 My search is not being logged to my database's history table.
 
 ## Context
-**Frontend**
+**Front End**
 
 The entry is made
-*frontend_display*
+*front_end_display*
 <br>
-![frontend_display](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/images_1/frontend_display.png)
+![front_end_display](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/images_1/front_end_display.png)
 
 I send the relevant data from my search form's `onChange` event and dispatch in my searchHandler function
-*frontend_search_page_component*
+*front_end_search_page_component*
 <br>
-![frontend_search_page_component](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/images_1/frontend_display.png)
+![front_end_search_page_component](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/images_1/front_end_display.png)
 
 
 It's sent to my store and processed by my thunk and reducer
-*frontend_history_thunk*
+*front_end_history_thunk*
 <br>
-![frontend_history_thunk](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/images_1/frontend_history_thunk.png)
+![front_end_history_thunk](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/images_1/front_end_history_thunk.png)
 
-*frontend_history_reducer*
+*front_end_history_reducer*
 <br>
-![frontend_history_reducer](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/images_1/frontend_history_reducer.png)
+![front_end_history_reducer](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/images_1/front_end_history_reducer.png)
 
 By this point, I'm receiving all the values I expect. Initially, I faced an issue with `new Date()` unexpectedly returning an object albeit appearing as a string; however, that was rectified. Here is what my console looks like:
 
-*frontend_console*
+*front_end_console*
 <br>
-![frontend_console](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/images_1/frontend_console.png)
+![front_end_console](https://github.com/MasterGrant137/Creepy_Crawler/blob/main/z-files/images/problem_solving_images/images_1/front_end_console.png)
 
 **Back End**
 
@@ -806,7 +806,7 @@ Object.fromEntries(formData.entries());
 ```
 
 **Q2**
-+ My request is dying between my frontend and back_end. How do I rectify the following errors, the latter which shuts down my entire frontend server?
++ My request is dying between my front end and back end. How do I rectify the following errors, the latter which shuts down my entire front-end server?
 ```shell
 Could not proxy request /api/users/2 from localhost:3000 to http://localhost:5000
 
