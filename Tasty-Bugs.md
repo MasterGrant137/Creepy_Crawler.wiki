@@ -911,3 +911,10 @@ I had changed several locations that either reference or influence the port that
 However, I had forgotten to change the critical connection point between the front and back end:
 + `proxy` altered in *package.json*
 ---
+# Memory on Deployed Site Running Out
+
+## Issue
+On *fly.io*, the search engine kept timing out no matter how long I allowed the front end to run the query before refreshing. Upon looking at the logs from fly.io I noticed the following error: `Out of memory: Killed process 519 (gunicorn)`.
+
+## Resolution
++ In the *react-app* directory, edit the *scripts* object in the *package.json* so that `"start": "react-scripts start"` is changed to `"start": "cross-env NODE_OPTIONS=--max_old_space=192 webpack"`. This will free up more memory and prevent the application from crashing on each query on the deployed site.
